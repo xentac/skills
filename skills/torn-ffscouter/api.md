@@ -1,6 +1,6 @@
 # FF Scouter API
 
-Written against spec **1.22.0** (snapshot 2026-11-13). The spec is the
+Written against spec **1.24.0** (snapshot 2026-12-02). The spec is the
 source of truth for parameters, schemas, and error codes — query
 `spec.json` with `jq` (see `SKILL.md` for where it lives and the drift
 check). This file covers what the spec doesn't say well: the rate-limit
@@ -129,6 +129,11 @@ value (paid in Xanax, item 206) — make costs and steps explicit to users.
 
 **Buyer endpoints need no key:**
 
+- `GET bounties/suggested-reward?target_player_id=…` (since 1.23.0) —
+  advisory minimum `suggested_price_per_hit` in dollars for a player
+  target (no faction targets): $500k at 10m battle stats, $800k at 1bn,
+  $1.2m at 10bn; null below 10m or when unknown. The order minimum stays
+  $300,000. Code 84 = invalid target. 120 requests/min per IP.
 - `GET bounties/orders/quote?quantity=…&price_per_hit=…` — cost including
   FF Scouter's tiered fee (35% for 1–4 hits, 30% 5–9, 25% 10–99, 20% 100+).
 - `POST bounties/orders` — body `target_player_id` *or*

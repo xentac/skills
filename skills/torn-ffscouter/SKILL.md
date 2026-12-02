@@ -57,7 +57,7 @@ keys.
   policy links, commissions** → `developer-terms.md`
 - **Calling the API** — auth, rate limits, batching/caching, errors, and
   detail on Player Stats, Targets, Flights, and Bounty Board (incl. buyer
-  cancel and pause); index of the
+  cancel and pause, and suggested rewards); index of the
   other tags → `api.md`
 - **What FF / BSS / bs_estimate mean and how far to trust them** →
   `concepts.md`

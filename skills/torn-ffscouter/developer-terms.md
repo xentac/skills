@@ -79,7 +79,12 @@ registered.
 **Checking a key:** `GET /api/v1/check-key` returns `is_registered`,
 `is_premium`, `premium_expires_at`, `premium_entitlement_source` (e.g.
 `personal`; faction premium has its own `faction_premium_expires_at`),
-`policy_version`, and `policy_update_required`. Use it to gate
+`policy_version`, `policy_update_required`, and (since 1.24.0)
+`auto_od_insurance_payouts`. That flag is true when the owner has a
+registered key with policy version 3+ and both `events` and `perks`
+selections, so OD Insurance can confirm overdoses without forwarded
+events. It reports eligibility only, not live monitoring, cover, or
+payout timing. Use `check-key` to gate
 premium features and to prompt for policy re-acceptance. An unknown key
 returns 200 with `is_registered: false`, not an error.
 
