@@ -5,8 +5,8 @@ direct `curl`), `www.torn.com/swagger/openapi.json` (live, direct `curl`),
 a Nov-2025 Wayback snapshot of `wiki.torn.com/wiki/API`, and one empirical
 live API call. Raw snapshots (including the full v2 OpenAPI spec) are at
 `snapshots/torn-city/2026-07-29/`; newer v2 specs are in
-`snapshots/torn-city/2026-10-12/` and `snapshots/torn-city/2026-11-13/`,
-and the 2026-11-13 directory also has a newer copy of `api.html` — see the Snapshots section in
+`snapshots/torn-city/2026-10-12/`, `snapshots/torn-city/2026-11-13/`,
+and `snapshots/torn-city/2026-12-02/`, and the 2026-11-13 directory also has a newer copy of `api.html` — see the Snapshots section in
 `SKILL.md` for how to read them from an installed copy. Re-verify before
 relying on anything here for a new project — see `research-methods.md` for
 how.
@@ -58,7 +58,7 @@ wholesale:
 - v2 endpoints not yet ported just proxy through to v1's response format
   under the hood.
 - The full v2 spec is a real OpenAPI/Swagger document at
-  `https://www.torn.com/swagger/openapi.json` — 1.4MB as of 2026-11-13, and its
+  `https://www.torn.com/swagger/openapi.json` — 1.7MB as of 2026-12-02, and its
   `Last-Modified` header was one day old when fetched, so it tracks live
   changes closely. This is the best primary source for "what does v2
   actually support right now" — check it directly rather than trusting a
@@ -78,7 +78,7 @@ offers something v2 lacks.
 corrected and the official `api.html` docs have consistently said "per
 account" throughout).
 
-**Torn's API always returns HTTP 200.** There is no
+**By default, Torn's API always returns HTTP 200.** There is no
 `429 Too Many Requests`, no `401 Unauthorized` — every error condition (bad
 key, rate limit, IP ban, anything) comes back as a normal-looking `200`
 response with an `error` object in the JSON body:
@@ -92,6 +92,20 @@ key returned `HTTP/2 200` with that exact body. **Any client code must
 check `response.error` on every call, regardless of status code** —
 checking `response.ok` or the status code alone will silently treat
 rate-limited/failed calls as successes.
+
+Since v2 spec 6.23.0 (snapshot 2026-12-02), the spec documents an opt-in:
+send the request header `X-Http-Status-Codes: true` and errors come back
+with a matching status (400, 401, 403, 404, 409, 429, 500 or 503). The
+body is the same either way, and the spec groups the error codes per
+status as `ApiError400` … `ApiError503` (e.g. 429 = codes 5, 11, 14). This
+comes from the spec only. Nobody tested it against the live API here.
+Even with the header, keep checking `response.error`.
+
+**v2 caches every response for 29 seconds** (spec 6.23.0): per key owner
+for User, Faction and Company, and shared across all keys for Torn, Market
+and Property. A different `timestamp` query value bypasses it. Selections
+with a longer cache say so at the top of their description (e.g. item
+market 1 hour, bounties 5 minutes).
 
 There is also a per-IP limit. Since the `api.html` revision of
 2026-11-10, the docs say that services which hold many keys may be limited
@@ -132,7 +146,7 @@ in with successes.
 | 18   | API key paused by owner                                                                  |
 
 That table is v1's list. The v2 spec defines more codes (19–33 as of
-2026-11-13, unchanged since 2026-10-12): v1/v2-only selection (22/23), temporarily closed (24), missing
+2026-12-02, unchanged since 2026-10-12): v1/v2-only selection (22/23), temporarily closed (24), missing
 Crimes/OC 2.0 migration (19/27), and others. For the authoritative list, read
 the `Error*` schemas in the newest `api-v2-openapi.json` snapshot:
 `jq -r '.components.schemas|to_entries[]|select(.key|startswith("Error"))|"\(.value.properties.code.enum[0]) \(.key)"'`.
@@ -164,6 +178,9 @@ for anyone building against it:
 - Custom keys: the 2026-07-29 `api.html` said to treat custom keys as if
   they were full-access keys. The 2026-11-10 revision dropped that line and
   added the Include sensitive data option instead.
+- HTTP status codes: always 200, verified empirically 2026-07-29. The v2
+  spec 6.23.0 (2026-12-02) adds the opt-in `X-Http-Status-Codes: true`
+  header for real status codes. 200 stays the default.
 - `staticfiles.torn.com/api.html` — confirmed (2026-07-29, after the
   sandbox network policy was updated to allow it) to be byte-identical to
   `www.torn.com/api.html`: same size, same `Last-Modified` timestamp. It's
