@@ -36,10 +36,23 @@ snippet for the user to run on a page they've loaded themselves and have
 them paste the results back — see the AI agents section of
 `rules-and-compliance.md`.
 
+## Updating this skill
+
+This skill is published. Before editing it, read the "This repo is public"
+policy in the repo's `AGENTS.md`: only objective, sourced facts and
+ordinary API usage guidance; no strategy, preferences, identifying data, or
+large-scale data techniques (those go in a private skill). Leave edits
+uncommitted for the owner to review.
+
 ## Routing
 
 - **Writing or debugging code against the Torn API** (auth, rate limits,
   v1/v2, error handling) → `api.md`
+- **Which key tier a selection needs, or what the Faction API Access
+  permission unlocks** → `references/key-access.md`
+- **Faction attack lists, attack logs, chains** (shared logs, log expiry
+  and error 28, header auth, reading the response `$ref`) →
+  `attacks-and-logs.md`
 - **Fetching wiki.torn.com, rules.php, or other torn.com pages for
   research** (most are Cloudflare-gated) → `research-methods.md`
 - **Game mechanics questions** — energy/nerve/happy/life, battle stats,

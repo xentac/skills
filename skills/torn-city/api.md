@@ -45,8 +45,15 @@ boundary, not just a technical one).
 https://api.torn.com/{endpoint}/:ID?selections=:SELECTIONS&key=:KEY
 ```
 
-Auth is the 16-character key as a query parameter — no header-based auth,
-no OAuth.
+Auth is the 16-character key; there's no OAuth. Two ways to send it:
+
+- **Query parameter** `key=:KEY`: works on v1 and v2.
+- **Header** `Authorization: ApiKey <key>`: confirmed on v2 (untested
+  on v1, so use the query parameter there). It's the
+  OpenAPI spec's declared security scheme (`components.securitySchemes`,
+  2026-12-02 snapshot) and works against the live API. Prefer it for v2,
+  because then the key stays out of URLs, server logs, and the
+  `_metadata.links` URLs you might store.
 
 ## v1 vs v2 — not a blanket "prefer v2"
 

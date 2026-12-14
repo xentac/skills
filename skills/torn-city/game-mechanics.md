@@ -145,6 +145,32 @@ reduction; weapons multiply damage; group attacks apply "distraction" that
 reduces a defender's effective stats and turn frequency per additional
 attacker.
 
+### Defending settings (under "Attack Settings")
+
+Defence is automatic. Which weapon a defender uses each turn comes from the
+**defending** part of Preferences → Attack Settings (the name is
+misleading: the attacking part only holds the stealth preference and
+temporary re-equip). Source: wiki *Attack* › Attack Settings (page dated
+2021-09-21), seen through search snippets 2026-12-14; Torn staff confirmed
+the weighting in Oct 2022.
+
+- Four sliders, **primary, secondary, melee, temporary**, each 0-100. They
+  are **relative weights, not percentages**: each defender turn picks a
+  slot with probability weight / sum of weights. 100/75/50/25 gives
+  primary 100/250, secondary 75/250, melee 50/250, temporary 25/250.
+- A slot drops out (weight effectively 0) and the rest are renormalised
+  when it's empty, its temporary has been used, or a primary/secondary with
+  reloads **off** runs out of ammo. Reloads are a per-slot on/off option.
+- With every slot at 0 or empty the defender fights **unarmed** (Fists, or
+  Kick if unlocked).
+- Used temporaries re-equip after a defence (faction-loaned temps first).
+- **Disarm** (weapon bonus, wiki *Weapon Bonus*): a hit on the hand or arm
+  disables the opponent's weapon for 3-15 turns; it doesn't work on the
+  first turn of a fight. Attack logs record it as a hit with icon
+  `attacking-events-disarm` and text "X disarmed Y's \<weapon\>". A
+  defender whose only weighted slot is disarmed falls back to their other
+  slots, or unarmed if none.
+
 ## Crimes vs. Organized Crime 2.0 — two different systems
 
 **Crimes (1.0)**, done solo: cost Nerve, scale in difficulty (2-18+ nerve),
