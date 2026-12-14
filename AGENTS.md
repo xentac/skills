@@ -1,5 +1,29 @@
 # Agent Guide: xentac/skills
 
+## This repo is public: what may go in it
+
+Everything here is published to anyone who installs these skills. Skills hold **objective, verifiable facts**
+that help anyone building many kinds of tools: API behaviour, field meanings, documented game mechanics,
+measured mechanics with how they were measured. They never hold:
+
+- **Strategy or tactics**: how a faction should fight, push, rotate, defend, use a weapon or item (for example
+  needles or temporary items), chain, or time attacks; what works well in a war.
+- **Preferences and judgements**: what the owner or a faction likes, rates, or does; advice phrased as "should",
+  "best", "good play" unless it is a documented rule of the game or API, or advice published on the official wiki.
+- **Techniques for large-scale data work**: how to collect, backfill, page through, or reconcile large amounts of
+  Torn data (bulk log collection, call budgets, rebuilding reports from raw lists, statistical fits of game data).
+  Ordinary API usage guidance is fine: auth, error handling, rate limits, "fetch logs before they expire".
+- **Anything identifying**: faction names or IDs, player names or IDs (except public tool owners the docs name),
+  war IDs, local paths, keys, or findings from a specific faction's private data.
+
+When a fact was learned from private analysis, keep it only if it is a general property of the API or the game,
+state it neutrally, and leave out what it was used for. Strategy and preferences belong in private skills
+outside this repo.
+
+**Never commit or push without the owner's review.** Agents may edit files here (Hermes loads `skills/` directly),
+but leave changes uncommitted. Before publishing, the owner runs `scripts/check-private.sh` (blocks private terms
+listed in the git-ignored `.private-terms`, flags strategy-like wording) and reads the whole diff.
+
 This repo is a personal agent skills library distributed two ways:
 
 - as a Claude Code plugin marketplace (`.claude-plugin/marketplace.json`, marketplace name `xentac`), where each plugin entry lists the skill directories it bundles;
