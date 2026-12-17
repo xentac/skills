@@ -57,7 +57,8 @@ keys.
   policy links, commissions** → `developer-terms.md`
 - **Calling the API** — auth, rate limits, batching/caching, errors, and
   detail on Player Stats, Targets, Flights, and Bounty Board (incl. buyer
-  cancel and pause, and suggested rewards); index of the
+  cancel and pause, cancellation reasons, and suggested rewards with
+  target activity); index of the
   other tags → `api.md`
 - **What FF / BSS / bs_estimate mean and how far to trust them** →
   `concepts.md`
@@ -90,3 +91,8 @@ If it differs from the `version` of `spec.json` in `index.tsv`, read
 before trusting it, and prefer the live spec. Have the tool you're building
 record the spec version it targets (a constant or test fixture), as FF
 Scouter's guidance asks.
+
+Refreshing the snapshots (repo maintainers): run
+`scripts/snapshot.sh torn-ffscouter`, then follow
+`torn-city/references/snapshot-maintenance.md` to check the data, write
+the diff narrative, and update this skill.

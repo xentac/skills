@@ -93,11 +93,13 @@ and the upstream `Last-Modified`. Read it, then the file, in this order:
    stale for the question — see `research-methods.md`.
 
 Cite the `stored_in` date (and `last_checked`, if newer) when citing a
-snapshot. `api-v2-openapi.json` is ~1.7MB — query it with `jq` (e.g.
+snapshot. `api-v2-openapi.json` is ~1.8MB — query it with `jq` (e.g.
 `jq '.paths | keys'`, `jq '.paths["/user/basic"]'`) rather than
 reading it whole.
 
 Never put snapshots inside `skills/torn-city/`: the `skills add` CLI copies
 skill directories recursively with no size filter, so they'd ship to every
 consumer. To add one, see "Snapshotting for change-tracking" in
-`research-methods.md`.
+`research-methods.md`. After `scripts/snapshot.sh` runs (torn-city or
+torn-ffscouter), finish it with `references/snapshot-maintenance.md`: jj
+file-size limit, data checks, the diff narrative, and skill updates.

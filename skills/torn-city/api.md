@@ -6,10 +6,11 @@ a Nov-2025 Wayback snapshot of `wiki.torn.com/wiki/API`, and one empirical
 live API call. Raw snapshots (including the full v2 OpenAPI spec) are at
 `snapshots/torn-city/2026-07-29/`; newer v2 specs are in
 `snapshots/torn-city/2026-10-12/`, `snapshots/torn-city/2026-11-13/`,
-and `snapshots/torn-city/2026-12-02/`, and the 2026-11-13 directory also has a newer copy of `api.html` — see the Snapshots section in
-`SKILL.md` for how to read them from an installed copy. Re-verify before
-relying on anything here for a new project — see `research-methods.md` for
-how.
+`snapshots/torn-city/2026-12-02/`, and `snapshots/torn-city/2026-12-17/`
+(spec 6.28.0), and the 2026-11-13 directory also has a newer copy of
+`api.html` — see the Snapshots section in `SKILL.md` for how to read them
+from an installed copy. Re-verify before relying on anything here for a new
+project — see `research-methods.md` for how.
 
 ## Getting a key
 
@@ -65,8 +66,8 @@ wholesale:
 - v2 endpoints not yet ported just proxy through to v1's response format
   under the hood.
 - The full v2 spec is a real OpenAPI/Swagger document at
-  `https://www.torn.com/swagger/openapi.json` — 1.7MB as of 2026-12-02, and its
-  `Last-Modified` header was one day old when fetched, so it tracks live
+  `https://www.torn.com/swagger/openapi.json` — 1.8MB as of 2026-12-17, and its
+  `Last-Modified` header was one to two days old when fetched, so it tracks live
   changes closely. This is the best primary source for "what does v2
   actually support right now" — check it directly rather than trusting a
   guide.
@@ -188,6 +189,9 @@ for anyone building against it:
 - HTTP status codes: always 200, verified empirically 2026-07-29. The v2
   spec 6.23.0 (2026-12-02) adds the opt-in `X-Http-Status-Codes: true`
   header for real status codes. 200 stays the default.
+- Scheduled removals (spec 6.28.0, 2026-12-17): `/user/list` is
+  deprecated in favor of `/user/playerlists`, and `filters=idFilter` on
+  attacks and revives in favor of `sortby=id`. Both go on 1 June 2027.
 - `staticfiles.torn.com/api.html` — confirmed (2026-07-29, after the
   sandbox network policy was updated to allow it) to be byte-identical to
   `www.torn.com/api.html`: same size, same `Last-Modified` timestamp. It's

@@ -26,6 +26,10 @@ Needs a Limited key with faction API access.
 - Page by ID instead. Attack IDs follow `started` exactly. With
   `filters=idFilter`, `from`/`to` are attack IDs and `from` is inclusive,
   so remove duplicates by `id`. ID-filtered pages come back sorted by ID.
+- Spec 6.28.0 (2026-12-17) deprecates `filters=idFilter`, to be removed on
+  1 June 2027, and replaces it with `sortby=id` (default `timestamp`),
+  which also makes `from`/`to` IDs. The ID-paging behavior above was
+  observed with `idFilter`; `sortby=id` hasn't been checked live here.
 - **Edge case:** ID-filtered pages can omit a few attacks that ended in a
   ranked war's first ~10 minutes (both directions). Time-filtered pages
   over the same window return them.

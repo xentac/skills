@@ -1,6 +1,6 @@
 # FF Scouter API
 
-Written against spec **1.24.0** (snapshot 2026-12-02). The spec is the
+Written against spec **1.26.0** (snapshot 2026-12-17). The spec is the
 source of truth for parameters, schemas, and error codes — query
 `spec.json` with `jq` (see `SKILL.md` for where it lives and the drift
 check). This file covers what the spec doesn't say well: the rate-limit
@@ -133,7 +133,11 @@ value (paid in Xanax, item 206) — make costs and steps explicit to users.
   advisory minimum `suggested_price_per_hit` in dollars for a player
   target (no faction targets): $500k at 10m battle stats, $800k at 1bn,
   $1.2m at 10bn; null below 10m or when unknown. The order minimum stays
-  $300,000. Code 84 = invalid target. 120 requests/min per IP.
+  $300,000. Code 84 = invalid target. 120 requests/min per IP. Since
+  1.26.0 it also returns the target's stored `last_action_at` (Unix
+  seconds or null) and `activity_state` (`active`, `inactive` past a
+  configured threshold of 3 days by default, or `unknown`); they don't
+  affect the suggestion.
 - `GET bounties/orders/quote?quantity=…&price_per_hit=…` — cost including
   FF Scouter's tiered fee (35% for 1–4 hits, 30% 5–9, 25% 10–99, 20% 100+).
 - `POST bounties/orders` — body `target_player_id` *or*
@@ -141,12 +145,19 @@ value (paid in Xanax, item 206) — make costs and steps explicit to users.
   `referrer_player_id` (commission; see `developer-terms.md`). Returns
   `payment_instructions`: send the Xanax with the exact message given. The
   bounty goes live once fully funded (partial payments accumulate). Some
-  players are excluded from player bounties (code 99).
+  players are excluded from player bounties (code 99). Optional
+  `confirm_inactive_target` (since 1.26.0, default false) records that the
+  buyer confirmed an inactive or unknown player target; it's ignored for
+  factions and never required.
 - `GET bounties/orders/{token}` — order status, the only place seller
   identities appear. The token is the buyer's only credential — show it
   to the buyer and keep it private. The order carries `state` (which
   includes `pausing` and `paused`), the flags `can_cancel`, `can_pause`,
-  and `can_resume`, refund figures, and an event `history`.
+  and `can_resume`, refund figures, and an event `history`. Since 1.25.0
+  `cancellation` says why an order was cancelled: `cancel_reason`
+  (`manual`, `federal`, `abroad_stale`, `buyer`, or null), a buyer-facing
+  `cancel_label`, `cancel_detail`, and for system cancels the cached
+  target state and last action at cancel time.
 - `POST bounties/orders/{token}/cancel`, `…/pause`, `…/resume` — buyer
   self-service, each with body `confirm: true` (since 1.17.0/1.18.0).
   Cancel and pause have a 5-minute grace window in which hits made before

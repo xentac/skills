@@ -79,12 +79,14 @@ specific faction with any public key, use the ID form
 
 `/key/log` (any key, "up to last 250 request logs") returns, per request,
 `timestamp`, `type`, `selections`, `id` (int, string or null), `ip` and the
-caller's `comment` (v2 spec 6.23.0, `KeyLogResponse`). So whoever lends a
-key to a tool can see the tool's server IP and the IDs it queried with that
-key (which factions and players it reads). The spec doesn't say what `id`
-holds for query-parameter calls such as `/torn/attacklog?log=<code>`; check
-with a tool's own key before assuming log codes stay hidden. Tools that
-accept lent keys should say this in their terms table.
+caller's `comment` (v2 spec 6.23.0, `KeyLogResponse`). Spec 6.28.0
+(2026-12-17) adds `is_cached` and `parameters`, a list of `{name, value}`
+query parameters whose possible names include `log`, `target`, `from`, `to`
+and `cat`. So whoever lends a key to a tool can see the tool's server IP,
+the IDs it queried with that key (which factions and players it reads),
+and per the spec the query values too, such as the code in
+`/torn/attacklog?log=<code>`. That comes from the spec only, not a live
+check. Tools that accept lent keys should say this in their terms table.
 
 ## Re-deriving requirements
 
