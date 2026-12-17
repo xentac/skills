@@ -163,7 +163,7 @@ for f in "${changed[@]}"; do echo "stored:    $f -> $today/ (version ${version[$
 ((${#changed[@]})) || exit $((${#failed[@]} ? 1 : 0))
 
 skeleton() {
-  local f p old new
+  local f p old new added removed
   echo "# $skill snapshot — $today"
   echo
   echo "Taken with \`scripts/snapshot.sh $skill\`. TODO: say why, if not routine."
@@ -193,9 +193,11 @@ skeleton() {
     spec_paths "$base/$p/$f" | sort >"$tmp/old_paths"
     spec_paths "$dated/$f" | sort >"$tmp/new_paths"
     echo
-    echo "Added paths: $(comm -13 "$tmp/old_paths" "$tmp/new_paths" | sed 's/.*/`&`/' | paste -sd, | sed 's/,/, /g')"
+    added=$(comm -13 "$tmp/old_paths" "$tmp/new_paths" | sed 's/.*/`&`/' | paste -sd, | sed 's/,/, /g')
+    removed=$(comm -23 "$tmp/old_paths" "$tmp/new_paths" | sed 's/.*/`&`/' | paste -sd, | sed 's/,/, /g')
+    echo "Added paths: ${added:-none.}"
     echo
-    echo "Removed paths: $(comm -23 "$tmp/old_paths" "$tmp/new_paths" | sed 's/.*/`&`/' | paste -sd, | sed 's/,/, /g')"
+    echo "Removed paths: ${removed:-none.}"
   done
   echo
   echo "## Diff narrative"
