@@ -45,6 +45,9 @@ hand-wrapped, so the habit above only has to apply to actual prose.
   `[text](https://example.com)` (MD034).
 - Avoid trailing punctuation (`.`, `,`, `;`, `:`) at the end of headings
   (MD026).
+- When hard-wrapping, never start a line with `#` followed by a non-space
+  (an issue reference like `#42`): markdownlint reads it as a heading
+  missing its space (MD018). Move a word down with it ("issue #42").
 
 ## Before treating a file as done
 
