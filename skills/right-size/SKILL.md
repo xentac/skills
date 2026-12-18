@@ -81,8 +81,8 @@ at session start: other sessions change process rules mid-chat.
 
 **Medium work, or the user is leaving it running: draft the goal for
 them.** Don't tell the user to remember `/goal-contract`. Load the
-`goal-contract` skill yourself and end the reply with the ready `/goal` block
-and its gate lines, so all they do is paste. A plain chat turn stops when the
+`goal-contract` skill yourself, show the goal and its gates, and start the
+goal chat when they say go. A plain chat turn stops when the
 reply ends; a `/goal` keeps going until the gates pass, which is what "work
 while I sleep" needs.
 
