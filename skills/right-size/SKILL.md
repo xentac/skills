@@ -75,6 +75,10 @@ not every turn.
 
 When the ask matches the size, say nothing about sizing.
 
+When you wait for approval or cite a repo rule, quote it from trunk's
+current `AGENTS.md` (`jj file show -r main AGENTS.md`), not the copy loaded
+at session start: other sessions change process rules mid-chat.
+
 **Medium work, or the user is leaving it running: draft the goal for
 them.** Don't tell the user to remember `/goal-contract`. Load the
 `goal-contract` skill yourself and end the reply with the ready `/goal` block
@@ -137,16 +141,47 @@ do it here.
 Every piece of unmerged work must say which issue it belongs to, so the
 `next` skill can show it:
 
-- **Commit messages carry the issue**: `area: subject (#N)` (in the
-  `commit-messages` skill's format, if installed). A change that names no
-  issue is lost work waiting to happen.
+- **Commit messages carry the issue** when there is one: `area: subject
+  (#N)` (in the `commit-messages` skill's format, if installed). Work
+  that came out of a grilling or chat with no issue yet: file one before
+  the first edit, holding the user's reason, what goes, what stays and
+  the acceptance checks, and assign it; the grilling's decisions
+  otherwise live only in the chat.
+- **Housekeeping commits need no issue** (a doc touch-up, a rule tweak,
+  edits finished in this sitting). Never file an issue only so a commit
+  has a number to cite.
+- **Merging a bookmark the user asked you to land**: confirm trunk hasn't
+  moved since your rebase (`jj log -r 'main..<bookmark>'` shows only your
+  commits; else rebase and rerun the gates), `jj bookmark set main -r
+  <bookmark>`, delete the bookmark, remove its workspace, then comment on
+  the issue (commit, gates run, what's untested, "not pushed") and close
+  it.
 - **Land small work on trunk in the same sitting.** No bookmark needed:
   commit, run the gates, move trunk (`jj bookmark set main -r @-`), and
   push if the repo's rules let agents push.
 - **Use a bookmark only when work stays unmerged past this chat** or runs in
   its own workspace. Name it `<N>-<slug>` (e.g. `129-life-columnar`), and
   delete it once it's merged (`jj bookmark delete <name>`).
-- **Workspaces** (`../<repo>-<name>`) are for parallel subagents only.
+- **Workspaces** are for parallel subagents, or for a change the user
+  wants kept apart from other in-flight work (then on its own `<N>-<slug>`
+  bookmark off trunk, not landed until they say). **Where:** the repo's
+  own rule (its AGENTS.md) wins; otherwise a hidden folder beside the
+  repo, `../.workspaces/<repo>-<name>`. Create it first (`mkdir -p
+  ../.workspaces`; `jj workspace add` won't make missing parents), then
+  `jj workspace add ../.workspaces/<repo>-<name> --name <name> -r main`
+  (git: `git worktree add ../.workspaces/<repo>-<name> -b <branch>`).
+  Chain the setup with `&&` and enter it by absolute path (`cd /abs/ws &&
+  ...`): after a `;`, a failed `workspace add` or `cd` lets the remaining
+  commands run in the main checkout, and the batch can still exit 0.
+  Never nest one inside the main checkout: tools that search upward
+  (`just`'s `dotenv-load`, agents loading parent instruction files) then
+  pick up the main checkout's `.env` and docs. Leave existing workspaces
+  where they are; jj records each one's path.
+  **Before the first edit on a bookmark, rebase it onto current trunk**
+  (`jj git fetch`, then `jj rebase -b <bookmark> -d main` unless `@-` is
+  already `main`), and again before committing if trunk moved: other
+  sessions land on trunk all the time, and a stale base makes the
+  reviewer's diff and the base-vs-branch compare show their work as yours.
   Remove them when their work merges: `jj workspace forget <name>`, then
   delete the folder. `jj workspace forget` leaves the folder on disk, and
   an agent's `rm -rf` may need the user's approval.
