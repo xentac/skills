@@ -45,7 +45,8 @@
         "./skills/pickup",
         "./skills/right-size",
         "./skills/goal-contract",
-        "./skills/next"
+        "./skills/next",
+        "./skills/agy"
       ]
     }
   ]

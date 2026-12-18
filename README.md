@@ -11,7 +11,7 @@ This repo is a Claude Code plugin marketplace named `xentac`. Skills are grouped
 | `torn` | torn-city, torn-ffscouter |
 | `tooling` | markdown-lint |
 | `sandboxes` | agent-sandbox-env, devcontainer-sandbox-env |
-| `workflow` | right-size, goal-contract, next, park, pickup (install with `--scope user`) |
+| `workflow` | right-size, goal-contract, next, agy, park, pickup (install with `--scope user`) |
 
 Add a layer to a project (writes `.claude/settings.json`, which you commit):
 
