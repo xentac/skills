@@ -25,8 +25,11 @@ Read `$HOME/Documents/Obsidian Vault/004 Now.md`, written by `/park`: one
   commits newer than **Parked**.
 - **Issue:** `gh issue view <n> --comments`: is it still open, and are there
   comments since **Parked**?
-- **Session:** does `~/.claude/projects/*/<id>.jsonl` still exist?
-  Transcripts are pruned after about 30 days.
+- **Session:** does it still exist? For a Hermes ID (resume command starts
+  with `hermes`), check `hermes [-p <profile>] sessions list` (archived chats
+  can still be resumed). For a Claude Code ID, check
+  `~/.claude/projects/*/<id>.jsonl`; those transcripts are pruned after about
+  30 days.
 
 Call out anything that contradicts the note, like a Next step that is
 already committed or an issue that has closed.
@@ -36,7 +39,8 @@ already committed or an issue that has closed.
 Briefly: the Goal as written, where things stand, the Next step and what
 changed. Then offer both ways forward without assuming one:
 
-1. **Resume the original session** with `claude --resume <id>`. It restores
+1. **Resume the original session** with the note's resume command
+   (`hermes [-p <profile>] --resume <id>` or `claude --resume <id>`). It restores
    the full conversation; best when recent and not huge. Skip this option
    when it is the current session or the transcript is gone.
 2. **Continue here** from the note, the issue and the log.
