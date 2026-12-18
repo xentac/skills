@@ -39,10 +39,13 @@
       "name": "workflow",
       "source": "./",
       "strict": false,
-      "description": "Personal workflow: park and pick up projects across breaks via an Obsidian Now note.",
+      "description": "Personal workflow: size the ask, draft unattended /goal runs, pick what's next from GitHub issues, and park and pick up projects across breaks via an Obsidian Now note.",
       "skills": [
         "./skills/park",
-        "./skills/pickup"
+        "./skills/pickup",
+        "./skills/right-size",
+        "./skills/goal-contract",
+        "./skills/next"
       ]
     }
   ]
