@@ -231,6 +231,30 @@ medical-cooldown cost, but has its own drug cooldown. Being **Revived** by
 another player is a separate, immediate exit (costs the reviver 25-75
 energy depending on faction upgrades) rather than a timer reduction.
 
+**Hospital timer lengths** (wiki Leave/Mug/Hospitalize pages and Faction
+page, Dec 2026): with no perks, a leave is 15-30 min (losing your own
+attack counts as a leave), a mug 30-45 min, a hospitalisation 3-3.5 h. The
+Fortitude faction upgrade "Hospital time" cuts all incoming hospital time
+by 1% per level, up to 25%; a book halves it for 31 days; the Hospitalizing
+merit and the Aggression "Hospitalization" upgrade each add up to +50% to
+outgoing hospitalisation times; events such as Slash Wednesday cut it by
+75%.
+
+**Short protection windows after becoming attackable** (checked Dec 2026):
+
+- **Ranked-war outside-hit protection, 60 s.** Torn's announcement
+  (forums, "60-second outside hit protection"; repeated on the wiki's
+  Ranked War page): when a full member of a faction in a ranked war leaves
+  hospital or jail, for any reason, attackers from outside the war can't
+  hit them for 60 seconds. Members on a territory wall don't get it. The
+  opposing war faction is not blocked: it can attack at once. Torn's stated
+  aim is a window for the opposing faction before mercenaries can snipe the
+  player.
+- **Landing grace, 15 s.** After landing, abroad or back in Torn, a player
+  can't be attacked by anyone for about 15 seconds (travel guides and the
+  community wiki; not covered by the ranked-war rule above). While in
+  flight (status Traveling) they can't be attacked at all.
+
 ## Factions and warfare — three distinct war modes
 
 **Respect is the fundamental faction currency — not just a war

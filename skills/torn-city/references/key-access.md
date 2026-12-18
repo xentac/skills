@@ -28,6 +28,21 @@ The permission covers only the owner's own faction.
 - Everything else under `/faction` (chains, wars, raids, territory, hof,
   search, lookup…) is Public.
 
+**`upgrades` response** (observed 2026-12): `data.upgrades` has `core`,
+`peace` and `war`; each branch lists `upgrades` with `name` (level in Roman
+numerals), `ability` (the effect as text; parse the number out of it),
+`level` and `unlocked_at`. `unlocked_at` is when the *current* level was
+reached: lower levels and branch swaps leave no trace, so store snapshots
+over time for history. At the maximum level (per-level steps on the wiki's
+Faction page, Dec 2026), the Fortitude abilities read: "Reduces all hospital
+time by 25%" (Hospital time XXV), "Gain 30% medical item effectiveness"
+(Medical effectiveness XV), "Adds 180 minutes of maximum medical cooldown"
+(Medical cooldown XII), "Regenerate an extra 4.0% life per tick" (Life
+regeneration XX). Also Suppression "Increases maximum life by 20%"
+(Maximum life XX) and Aggression "Increases outgoing hospitalization time
+by 50%" (Hospitalization X). An attacks-only custom key can't read any of
+this, so a tool covering other factions has to ask them for their perks.
+
 Limited covers every faction selection; Full is never needed for faction
 data. A Custom key works too, with the needed selections ticked.
 

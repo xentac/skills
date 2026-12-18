@@ -50,6 +50,8 @@ uncommitted for the owner to review.
   v1/v2, error handling) → `api.md`
 - **Which key tier a selection needs, or what the Faction API Access
   permission unlocks** → `references/key-access.md`
+- **Historic personal stats (which day a `timestamp` read covers) or
+  paging the user log** → `references/personalstats-and-user-log.md`
 - **Faction attack lists, attack logs, chains** (shared logs, log expiry
   and error 28, header auth, reading the response `$ref`) →
   `attacks-and-logs.md`

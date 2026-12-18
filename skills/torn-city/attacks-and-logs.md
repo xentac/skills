@@ -56,6 +56,19 @@ Needs a Limited key with faction API access.
   (war, retaliation, group, overseas, chain, warlord), with the base fixed
   per defender. `mod_warlord` comes from a weapon bonus and mostly keeps
   one value per attacker.
+- **Chain-bonus hits** (the 10th, 25th, 50th, ... hit of a chain) pay a
+  flat bonus instead: their `respect_gain` equals their `modifiers.chain`
+  exactly (10, 20, 40, ...), so the normal chain modifier is the one piece
+  missing. The hit's normal respect is the defender's base (from other hits
+  on them) × the hit's other modifiers × the chain modifier of the
+  faction's previous non-bonus hit.
+- **The chain modifier is a function of the hit number** `n`: `1.0` below
+  10, else `round(1 + log10(n / 10) / 4, 2)` (1.25 at 100, 1.5 at 1,000);
+  it matched every hit checked against its `chain` count (Dec 2026). The
+  bonus amount gives a bonus hit's number: `10 × 2^k` at hits
+  10, 25, 50, 100, 250, 500, 1,000, 2,500, ... 100,000, so even the
+  opponent's bonus hits (whose `chain` reads 0) have a known modifier.
+  Bonus hits still carry their fair fight and other modifiers.
 
 ## Attack logs: `/v2/torn/attacklog?log=<code>`
 
