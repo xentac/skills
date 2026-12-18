@@ -20,8 +20,11 @@ no commits, issue edits or closes. Point at fixes instead.
 Run the script. It is read-only and takes a few seconds per repo:
 
 ```bash
-python3 -I <skill-dir>/scripts/next.py --html "$TMPDIR/next.html" [ARGS]
+python3 -I <skill-dir>/scripts/next.py --markdown "$TMPDIR/next.md" [ARGS]
 ```
+
+(`--html PATH` still writes a standalone page, for when the user asks to
+open the map in a browser.)
 
 - No argument: the repo in the current directory.
 - `all`: pass `--all` (repos of yours with open issues updated in 30 days).
@@ -43,10 +46,14 @@ leaves. Call it that; GitHub has no estimate field here.
 
 ## Show
 
-1. Put the map inline on its own line: `::preview{file="$TMPDIR/next.html"}`
-   (use the expanded path). If the surface can't render previews, the text
-   below still stands alone.
-2. Then at most about 15 lines:
+Everything goes in the chat text, where Markdown links work on every
+surface. Don't show the map as an inline `::preview{...}` or in the
+preview pane: the inline frame is sandboxed and Hermes drops every link
+click from it on purpose, and the web app has no preview pane to fall
+back on.
+
+1. At most about 15 lines. Write every issue reference as a link,
+   `[#N](https://github.com/OWNER/REPO/issues/N)`:
    - **In flight:** one line each, saying what's stuck or stale (assigned
      but nothing local or in a chat for days, an unmerged change, a chat
      with no recent activity).
@@ -60,6 +67,11 @@ leaves. Call it that; GitHub has no estimate field here.
 
      Prefer unblocking work: an issue that is blocking others beats one
      that blocks nothing.
+2. **Map:** always include it. Paste
+   `$TMPDIR/next.md` as it is, under a `**Map**` line:
+   epics with a done/total bar and their open children, then the open
+   issues outside any epic, every reference already a link. It doesn't
+   count toward the 15 lines.
 3. **Hygiene**, only if found, one line each with the command that fixes it:
    - an epic or map with every child closed (`gh issue close N`);
    - an assignee on work nothing is touching (`gh issue edit N

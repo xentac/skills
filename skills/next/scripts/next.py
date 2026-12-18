@@ -9,7 +9,8 @@ summary for the agent to read.
 Read-only: never writes to GitHub, the repo or any state.db.
 
 Usage:
-  next.py [--repo OWNER/NAME ...] [--all] [--html PATH] [--json PATH]
+  next.py [--repo OWNER/NAME ...] [--all] [--markdown PATH] [--html PATH]
+          [--json PATH]
           [--days N]
 """
 
@@ -326,6 +327,63 @@ def text_summary(data: dict) -> str:
     return "\n".join(lines)
 
 
+MD_MARK = {
+    "in-flight": "🔵", "you": "🟠", "agent": "🟢", "blocked": "⛔",
+    "triage": "⚪", "unlabelled": "⚪", "parent": "📁",
+}
+
+
+def render_markdown(data: dict) -> str:
+    """The map for the chat: every issue reference a GitHub link.
+
+    Epics first (bar, done/total, open children with status and blockers),
+    then the open issues outside any epic, one line per status.
+    """
+    out = ["Key: " + ", ".join(f"{MD_MARK[k]} {STATUS_LABEL[k].lower()}"
+                               for k in ("in-flight", "you", "agent",
+                                         "blocked", "triage"))]
+    for r in data["repos"]:
+        issues = {i["number"]: i for i in r["issues"]}
+        base = f"https://github.com/{r['repo']}/issues/"
+
+        def ref(n: int) -> str:
+            return f"[#{n}]({base}{n})"
+
+        if len(data["repos"]) > 1:
+            out.append(f"\n### {r['repo']}")
+        parents = sorted(
+            (i for i in issues.values() if i["status"] == "parent"),
+            key=lambda i: i["number"])
+        in_epic: set[int] = set()
+        for p in parents:
+            s = p.get("subIssuesSummary") or {}
+            done, total = s.get("completed", 0), s.get("total", 0)
+            filled = round(8 * done / total) if total else 0
+            bar = "▰" * filled + "▱" * (8 - filled)
+            note = " — all children closed: close it?" if total and done == total else ""
+            out.append(f"\n**{ref(p['number'])} {p['title']}** `{bar}` "
+                       f"{done}/{total}{note}")
+            for n in p["children"]:
+                if n not in issues:
+                    continue
+                in_epic.add(n)
+                c = issues[n]
+                blk = "".join(f" ⛔ {ref(b)}" for b in c["blockers"])
+                out.append(f"- {MD_MARK[c['status']]} {ref(n)} {c['title']} "
+                           f"({c['size']}){blk}")
+        loose = [i for i in issues.values()
+                 if i["number"] not in in_epic and i["status"] != "parent"]
+        if loose:
+            out.append("\n**Outside any epic**")
+            for status in ("in-flight", "you", "agent", "blocked", "triage",
+                           "unlabelled"):
+                group = [i for i in loose if i["status"] == status]
+                if group:
+                    out.append(f"- {MD_MARK[status]} {STATUS_LABEL[status]}: "
+                               + ", ".join(ref(i["number"]) for i in group))
+    return "\n".join(out) + "\n"
+
+
 CSS = """
 :root { --fg: var(--foreground, #1d1d1f); --mu: var(--muted-foreground, #6b6b70);
   --bd: var(--border, #d9d9de); --cd: var(--card, transparent); --ac: var(--accent, #3b6fd8); }
@@ -337,7 +395,9 @@ h2 { font-size: 16px; margin: 18px 0 8px; } h3 { font-size: 13px; margin: 14px 0
 .lane { border: 1px solid var(--bd); border-radius: 8px; padding: 8px 10px; background: var(--cd); }
 .lane h3 { margin-top: 2px; }
 .card { padding: 4px 0; border-top: 1px dashed var(--bd); } .card:first-of-type { border-top: 0; }
-.card a { color: var(--fg); text-decoration: none; } .card a:hover { text-decoration: underline; }
+a { color: var(--ac); text-decoration: underline; text-underline-offset: 2px;
+  text-decoration-color: color-mix(in srgb, var(--ac) 40%, transparent); }
+a:hover { text-decoration-color: var(--ac); }
 .num { color: var(--mu); font-variant-numeric: tabular-nums; }
 .tag { display: inline-block; font-size: 11px; padding: 0 5px; border-radius: 4px;
   border: 1px solid var(--bd); color: var(--mu); margin-left: 4px; }
@@ -369,14 +429,19 @@ def render_html(data: dict) -> str:
         issues = {i["number"]: i for i in r["issues"]}
         closed = {c["number"] for c in r["closed"]}
         esc = html.escape
+        base = f"https://github.com/{r['repo']}/issues/"
+
+        def ref(n: int, text: str = "") -> str:
+            return (f"<a href='{esc(base)}{n}' target=_blank>"
+                    f"{esc(text or f'#{n}')}</a>")
 
         def card(i: dict) -> str:
-            tags = "".join(f"<span class=tag>{esc(t)}</span>" for t in
-                           ([f"in #{i['parent']}"] if i["parent"] else []) +
-                           [f"⛔ #{n}" for n in i["blockers"]] +
-                           [f"⎇ {b}" for b in i["local"]] +
-                           [f"💬 {c[:30]}" for c in i["chats"][:1]])
-            return (f"<div class=card><span class=num>#{i['number']}</span> "
+            tags = "".join(f"<span class=tag>{t}</span>" for t in
+                           ([f"in {ref(i['parent'])}"] if i["parent"] else []) +
+                           [f"⛔ {ref(n)}" for n in i["blockers"]] +
+                           [f"⎇ {esc(b)}" for b in i["local"]] +
+                           [f"💬 {esc(c[:30])}" for c in i["chats"][:1]])
+            return (f"<div class=card><span class=num>{ref(i['number'])}</span> "
                     f"<a class='sz-{i['size'] if i['size'] in 'SML' else 'L'}' "
                     f"href='{esc(i['url'])}' target=_blank>{esc(i['title'])}</a>"
                     f"<span class=tag>{esc(i['size'])}</span>{tags}</div>")
@@ -416,8 +481,8 @@ def render_html(data: dict) -> str:
             done = sum(1 for s in states if s == "done")
             items = "".join(
                 f"<li><i class='dot s-{issues[n]['status']}'></i>"
-                f"<span class=num>#{n}</span> {esc(issues[n]['title'])}"
-                + "".join(f"<span class=tag>⛔ #{b}</span>"
+                f"<span class=num>{ref(n)}</span> {ref(n, issues[n]['title'])}"
+                + "".join(f"<span class=tag>⛔ {ref(b)}</span>"
                           for b in issues[n]["blockers"])
                 + "</li>" for n in kids if n in issues)
             if done:
@@ -425,7 +490,7 @@ def render_html(data: dict) -> str:
                           f"{done} closed</li>")
             note = (" <span class=tag>all children closed: close it?</span>"
                     if kids and done == len(kids) else "")
-            out.append(f"<div class=epic><span class=num>#{p['number']}</span> "
+            out.append(f"<div class=epic><span class=num>{ref(p['number'])}</span> "
                        f"<a href='{esc(p['url'])}' target=_blank>{esc(p['title'])}"
                        f"</a> <span class=meta>{done}/{len(kids)} done</span>{note}"
                        f"<div class=bar>{bar}</div><ul class=kids>{items}</ul></div>")
@@ -456,6 +521,8 @@ def main() -> int:
                     help="every repo of yours with open issues updated in --days")
     ap.add_argument("--days", type=int, default=7)
     ap.add_argument("--html")
+    ap.add_argument("--markdown",
+                    help="write the map as linked Markdown for the chat")
     ap.add_argument("--json")
     args = ap.parse_args()
 
@@ -476,6 +543,8 @@ def main() -> int:
         Path(args.json).write_text(json.dumps(data, indent=1))
     if args.html:
         Path(args.html).write_text(render_html(data))
+    if args.markdown:
+        Path(args.markdown).write_text(render_markdown(data))
     print(text_summary(data))
     return 0
 
