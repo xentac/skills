@@ -22,7 +22,7 @@ outside this repo.
 
 **Agents never move `main` and never push any branch: only the owner publishes.** Agents may edit files here and
 commit them to local topic branches (see "Version control"). Before promoting a branch to `main`, the owner runs
-`scripts/check-private.sh -r 'main..<topic>'` (blocks private terms listed in the git-ignored `.private-terms`,
+`just check-private 'main..<topic>'` (blocks private terms listed in the git-ignored `.private-terms`,
 flags strategy-like wording) and reads the whole diff.
 
 This repo is a personal agent skills library distributed two ways:
@@ -46,9 +46,9 @@ Skills are discovered and installed by the `skills` CLI. Reference files in the 
 Dated raw copies of primary sources live at `snapshots/<skill>/<YYYY-MM-DD>/`
 (never inside `skills/`, which ships to every consumer). Each
 `snapshots/<skill>/index.tsv` records which dated directory holds each file's
-newest copy and when it was last checked. Run `scripts/snapshot.sh <skill>` to
-refresh the sources listed in `snapshots/<skill>/sources.tsv`; use `--record`
-for snapshots taken by hand.
+newest copy and when it was last checked. Run `just snapshot <skill>` to
+refresh the sources listed in `snapshots/<skill>/sources.tsv`; use
+`just snapshot-record` for snapshots taken by hand.
 
 ## Adding a skill
 
@@ -97,7 +97,7 @@ Then check that `jj log -r 'conflicts() & main..@'` prints nothing and that `jj 
 ### Releasing a branch (owner)
 
 ```bash
-scripts/check-private.sh -r 'main..<topic>'
+just check-private 'main..<topic>'
 jj bookmark set main -r <topic> && jj bookmark delete <topic>
 jj rebase -s 'roots(main..@)' -d main   # moves the other branches and the megamerge onto the new main
 jj git push --bookmark main

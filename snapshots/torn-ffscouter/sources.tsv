@@ -1,4 +1,4 @@
-# file	kind	url — fetched by scripts/snapshot.sh. Data policies (home-page modal, /claim-bounties)
+# file	kind	url — fetched by `just snapshot`. Data policies (home-page modal, /claim-bounties)
 # aren't snapshotted: tools must link the live versions, and the guidance says they change.
 spec.yaml	raw	https://ffscouter.com/openapi/spec.yaml
 spec.json	yaml-to-json	https://ffscouter.com/openapi/spec.yaml

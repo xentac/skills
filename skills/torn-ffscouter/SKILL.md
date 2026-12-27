@@ -93,6 +93,6 @@ record the spec version it targets (a constant or test fixture), as FF
 Scouter's guidance asks.
 
 Refreshing the snapshots (repo maintainers): run
-`scripts/snapshot.sh torn-ffscouter`, then follow
+`just snapshot torn-ffscouter`, then follow
 `torn-city/references/snapshot-maintenance.md` to check the data, write
 the diff narrative, and update this skill.

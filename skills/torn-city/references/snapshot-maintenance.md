@@ -1,6 +1,6 @@
 # Finishing a scripted snapshot run
 
-For maintainers of the `xentac/skills` repo. `scripts/snapshot.sh <skill>`
+For maintainers of this skill's repo. `just snapshot <skill>`
 fetches, stores changed files, and writes a README skeleton. Covers both
 `torn-city` and `torn-ffscouter`. Finish the run in this order.
 
@@ -36,7 +36,7 @@ fetches, stores changed files, and writes a README skeleton. Covers both
      only from the spec as not tested live.
    - Touch `SKILL.md` too, because of the skills CLI update bug.
 5. **Run the checks.**
-   - Run `scripts/check-private.sh`.
+   - Run `just check-private`.
    - Run `markdownlint-cli2` on the files you touched. Lint the parent
      revision's copies too (`jj file show -r @- <file>` into a scratch
      directory) and compare: only new errors count.

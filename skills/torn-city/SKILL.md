@@ -102,6 +102,6 @@ reading it whole.
 Never put snapshots inside `skills/torn-city/`: the `skills add` CLI copies
 skill directories recursively with no size filter, so they'd ship to every
 consumer. To add one, see "Snapshotting for change-tracking" in
-`research-methods.md`. After `scripts/snapshot.sh` runs (torn-city or
+`research-methods.md`. After `just snapshot` runs (torn-city or
 torn-ffscouter), finish it with `references/snapshot-maintenance.md`: jj
 file-size limit, data checks, the diff narrative, and skill updates.
