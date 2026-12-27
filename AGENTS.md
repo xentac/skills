@@ -69,12 +69,16 @@ refresh the sources listed in `snapshots/<skill>/sources.tsv`; use
 
 This repo uses [JJ (Jujutsu)](https://github.com/jj-vcs/jj) colocated with git. Use `jj` commands, not `git` directly.
 
-This checkout is a **megamerge**: a merge commit whose parents are all the unreleased topic branches, with a working
+This checkout is a **megamerge**: a merge commit whose parents are the unreleased `feat/` branches, with a working
 copy `@` on top. Hermes loads `skills/` from it, so agents use every branch's edits at once, while the public gets
-only `main`. Topic branches are local bookmarks named after their subject (`torn-city`, `workflow`). The `megamerge`
-bookmark marks the merge; a branch is in flight when that merge contains it.
+only `main`. The `megamerge` skill (`skills/megamerge/`) defines the workflow; this section has what an agent needs here.
 
-**Keep this checkout on the megamerge.** Moving `@` elsewhere (`jj new main`, `jj edit <topic>`) removes the other
+- `feat/<topic>` is in the megamerge, waiting for the owner to promote it. Topics are named after their subject
+  (`feat/torn-city`, `feat/workflow`).
+- `agent/<topic>` is not in the megamerge: work from another workspace that the owner has not adopted, or a branch
+  that was dropped.
+
+**Keep this checkout on the megamerge.** Moving `@` elsewhere (`jj new main`, `jj edit <branch>`) removes the other
 branches' skills from disk for every running agent. To work on one branch alone, use a separate workspace.
 
 ### Committing an edit (agents)
@@ -86,7 +90,7 @@ recipes take only the paths you name:
 just add <topic> "<message>" <paths>      # a new commit on top of a branch
 just squash <topic> <paths>               # fold into the branch's top commit
 just squash <change-id> <paths>           # fold into an older commit on a branch
-just start <topic> "<message>" <paths>    # a new branch on main
+just start <topic> "<message>" <paths>    # a new branch on main: feat/ here, agent/ in another workspace
 ```
 
 If the edits don't fit there, the recipe puts everything back and says why. `jj absorb <paths>` sends each edit to the
@@ -101,11 +105,16 @@ change which skills every running agent has.
 ```bash
 just promote <topic>...    # no topic: pick from a list
 just drop <topic>          # take a branch out of the megamerge without releasing it
-just adopt <topic>         # put a local branch in the megamerge
+just adopt <topic>         # put an agent/ branch in the megamerge
 ```
 
 `promote` runs `check-private` on every commit and lists them, then asks before it pushes `main`. Answer `d` to read
 the whole diff first. If anything fails before the push, it puts the repo back.
+
+### Changing the branch recipes
+
+`branches.just` is a copy of `skills/megamerge/branches.just`. Change the skill's file and copy it here.
+`just branches-diff` compares the two. The checks that only this repo has are in the `justfile`.
 
 ## Git / SSH
 
