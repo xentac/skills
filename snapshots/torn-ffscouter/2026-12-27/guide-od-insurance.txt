@@ -1,0 +1,41 @@
+OD Insurance
+Cover the Xanax cost of a drug overdose. Buy a time-based policy, forward the overdose event, and receive the payout when it is verified.
+OD Insurance covers the item value of a drug overdose on Torn. You pay a small Xanax premium for a time-based policy, and FFScouter pays out in Xanax for each overdose verified during cover. It suits regular Xanax users, Ecstasy users doing happy jumps, and anyone who wants a bad run of luck to hurt less.
+Buy and manage policies on the OD Insurance page. Prices, plan lengths, multipliers, and payouts change over time, so the live page is the source of truth.
+On this page
+Why it helps
+Buy a policy
+Claim a payout
+Rules to know
+Why it helps
+Overdoses are rare per drug taken, but expensive when they hit.
+A Xanax overdose wipes energy, nerve, and happy, adds days of hospital time, and extends the drug cooldown to about a day. Addiction points also rise, which can push rehab costs and education risk higher.
+Community tracking puts Xanax overdoses around 2 to 3 in every 100 taken, and Ecstasy around 3 to 4 in every 100. The chance is random per drug taken. Addiction level, timing, and streaks do not change it.
+Faction and company perks lower the chance but never remove it. The faction Toleration tree cuts overdose chance up to 30 percent across Overdosing I to X, and a 7 star Nightclub special cuts it by 50 percent. Cannabis is excluded from these reductions.
+Insurance turns a large random loss into a known small cost. A short policy fits a happy jump or a heavy training day, and a longer policy fits steady daily Xanax use. Faction members with the overdose reduction perk can qualify for a higher payout tier.
+Buy a policy
+Open the OD Insurance page and follow these steps.
+Pick a plan for the cover length you need. Check the cost, standard payout, Overdosing X payout, and whether a multiplier is offered.
+If you want the higher payout, register an API key first. Create a custom key with user->perks and profile access, then register it with the Register Overdosing X key button. FFScouter uses it only to check the faction perk when a claim is made.
+Send the exact Xanax cost to the service manager with the exact message shown for your plan, for example insurance:<plan_key>. When a plan allows a multiplier, send a whole multiple of the cost with the same message to scale the payout. Extra above the cap is refunded.
+Cover starts as soon as the Xanax payment is sent with the correct message. All plan times and event checks use Torn City Time, which is UTC.
+Claim a payout
+Claim after the overdose happens. Register the perk key before you send the event if you want the higher tier.
+Forward the overdose event to the service manager before the forwarding deadline (48 hours after cover ends). Open Torn Events and use the forward option, not a copy and paste of the text.
+If monitoring is off or no automatic claim is confirmed, forward the event before the deadline.
+The event must match your plan qualifying message exactly, and the original overdose time must fall inside your active policy.
+The service manager checks the event against your policy and the original event time. Verified claims enter the payout queue and are paid in Xanax.
+The check-key auto_od_insurance_payouts flag shows key eligibility only, not live monitoring, cover, or payout timing.
+If payment has not arrived after 24 hours, mail the service manager. Rejections show a reason, such as outside cover, message mismatch, unknown sender, or an event already used.
+Rules to know
+Each policy pays once per overdose, and pays for each new overdose during cover. A 7 day policy pays for every overdose in those 7 days.
+Policies stack. If a 7 day and a 2 hour policy are active at once, one overdose pays on both. Further overdoses keep paying on the policy that is still active.
+Multipliers scale both payouts. When a plan lists a multiplier, the standard and Overdosing X payouts scale by the multiple you paid. Cover length stays the same.
+Without a valid perk result, automatic claims stay on hold until the check completes. For forwarded claims without a key, the standard payout applies. The separate perk key is optional and applies only to forwarded claims. The perk key is stored and used only to check the faction perk for claims. Delete it in Torn API settings when you no longer want it used.
+Payments below one full cost and amounts above the multiplier cap are refunded. Read the API Keys guide for key safety before registering any key.
+Ready to start? See live plans on the OD Insurance page, or check the FAQ for more answers.
+About the author
+About the Author
+My name is
+Glasnost [1844049],
+and I've been on Torn since 2006. Although I spend much of my time on data projects and running tools like FFScouter, I am also just another player. Feel free to pop me a message if you're a bit lost; I may not always be able to help, but I can usually point you in the right direction if I can't help you.

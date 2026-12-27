@@ -3,8 +3,8 @@ name: torn-ffscouter
 description:
   Reference for FF Scouter (ffscouter.com), the Torn City battle-stat
   estimate service — its public API (stat estimates, targets, flights,
-  bounty board, and more), its developer terms and key requirements, Fair
-  Fight concepts, and the FF Scouter V2 userscript. Use whenever FF Scouter,
+  bounty board, OD insurance, and more), its developer terms and key
+  requirements, Fair Fight concepts, and the FF Scouter V2 userscript. Use whenever FF Scouter,
   ffscouter.com, Fair Fight / FF estimates, bss_public, or the FF Scouter
   API is mentioned, or when writing code, userscripts, apps, or bots that
   read FF Scouter data.
@@ -56,10 +56,9 @@ keys.
 - **Developer terms, key registration and required Torn key access, data
   policy links, commissions** → `developer-terms.md`
 - **Calling the API** — auth, rate limits, batching/caching, errors, and
-  detail on Player Stats, Targets, Flights, and Bounty Board (incl. buyer
+  detail on Player Stats, Targets, Flights, Bounty Board (incl. buyer
   cancel and pause, cancellation reasons, and suggested rewards with
-  target activity); index of the
-  other tags → `api.md`
+  target activity), and OD Insurance; index of the other tags → `api.md`
 - **What FF / BSS / bs_estimate mean and how far to trust them** →
   `concepts.md`
 - **What the website and the FF Scouter V2 userscript do**, and coexisting

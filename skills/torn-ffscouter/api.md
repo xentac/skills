@@ -184,6 +184,50 @@ the policy at `https://ffscouter.com/claim-bounties`):
 - `GET bounties/seller/claims/status` — the seller's pending claims,
   credited hits, and payouts.
 
+## OD Insurance
+
+Time-based overdose cover paid for in Xanax (item 206), since 1.16.0. A
+service manager player takes the payments and checks the claims. The rules
+below come from the OD Insurance guide (snapshot 2026-12-27); link users to
+`https://ffscouter.com/guides/od-insurance`, because prices and plans
+change. Each endpoint allows 30 requests/min per IP.
+
+- `GET od-insurance/plans` — **no key.** Returns `manager_player_id`,
+  `manager_name`, and `plans`. Each plan has `name`, `plan_key`,
+  `xanax_quantity` (the cost), `max_multiplier` (1 means the exact cost
+  only), `duration_seconds`, `duration_label`, `standard_payout_xanax`,
+  `overdose_payout_xanax`, `covered_item` (`item_id` and `name`), and
+  `payment` (`recipient_player_id`, `recipient_name`, `xanax_quantity`,
+  `message`). The manager and recipient fields can be null.
+- `GET od-insurance/status?key=…` — the key owner's active policies, ordered
+  by expiry: `plan_name`, `plan_key`, `covered_item` (as it was when
+  bought), `coverage_starts_at` and `coverage_ends_at` (Unix seconds),
+  `status` (`active` or `cancelled`), and `canceled_at`. Code 6 if the key
+  isn't registered.
+- `GET od-insurance/history?key=…` — all of the owner's policies in the same
+  shape, newest first, with `limit` (1–50, default 20), `offset`, and
+  `total`.
+
+There are no endpoints to buy or claim; the user does both in Torn:
+
+- **Buying:** send the plan's Xanax to `payment.recipient_player_id` with
+  the exact `payment.message` (`insurance:<plan_key>`). Cover starts when
+  the payment is sent. A whole multiple of the cost, up to
+  `max_multiplier`, scales both payouts but not the cover length. Payments
+  below one cost, and any excess above the cap, are refunded.
+- **Claiming:** forward (not copy) the Torn overdose event to the service
+  manager within 48 hours after cover ends. The overdose itself must fall
+  inside the cover. A key with the `events` and `perks` selections can have
+  overdoses confirmed without forwarding; see `auto_od_insurance_payouts` in
+  `developer-terms.md`. If no automatic claim is confirmed, forwarding is
+  still needed before the deadline.
+- **Payouts:** each policy pays once per overdose, and policies stack.
+  `overdose_payout_xanax` is the higher amount for players with the faction
+  perk Overdosing X, which FF Scouter checks through a key with `perks`
+  access. Forwarded claims without such a key get
+  `standard_payout_xanax`; automatic claims wait until the perk check
+  completes.
+
 ## Other tags (index only)
 
 Query `spec.json` for details before using these.
@@ -206,9 +250,6 @@ Query `spec.json` for details before using these.
   with message `deposit` or `factiondeposit`; no withdrawals) and
   transaction history.
 - **API Keys** — `register` and `check-key`; see `developer-terms.md`.
-- **OD Insurance** (since 1.16.0) — overdose insurance bought with Xanax.
-  `od-insurance/plans` is public; `status` and `history` need a registered
-  key and return only the key owner's policies. 30 requests/min per IP.
 - **Script Metrics** (since 1.20.0) — `POST script-metrics` stores
   self-reported telemetry (script name, version, settings, metrics) for the
   caller's key, visible to FF Scouter staff. 5 requests/min per IP and per
