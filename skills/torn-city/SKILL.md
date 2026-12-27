@@ -41,8 +41,8 @@ them paste the results back — see the AI agents section of
 This skill is published. Before editing it, read the "This repo is public"
 policy in the repo's `AGENTS.md`: only objective, sourced facts and
 ordinary API usage guidance; no strategy, preferences, identifying data, or
-large-scale data techniques (those go in a private skill). Leave edits
-uncommitted for the owner to review.
+large-scale data techniques (those go in a private skill). It also says how
+to commit an edit; only the owner publishes.
 
 ## Routing
 

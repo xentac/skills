@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Pre-publish check for this PUBLIC repo. Run before `jj describe` / `jj git push`:
-#   scripts/check-private.sh            # checks the working-copy change (jj diff -r @)
-#   scripts/check-private.sh -r 'main..@'   # checks a range of changes
+# Pre-publish check for this PUBLIC repo. Run before promoting a topic branch to `main`:
+#   scripts/check-private.sh -r 'main..<topic>'   # checks one branch
+#   scripts/check-private.sh                      # checks the working-copy change (jj diff -r @)
 #
 # BLOCK (exit 1): added lines containing a term from the git-ignored `.private-terms` file (faction names and IDs,
 # member names, local paths: one term per line, # comments), or something that looks like an API key.

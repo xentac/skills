@@ -20,9 +20,10 @@ When a fact was learned from private analysis, keep it only if it is a general p
 state it neutrally, and leave out what it was used for. Strategy and preferences belong in private skills
 outside this repo.
 
-**Never commit or push without the owner's review.** Agents may edit files here (Hermes loads `skills/` directly),
-but leave changes uncommitted. Before publishing, the owner runs `scripts/check-private.sh` (blocks private terms
-listed in the git-ignored `.private-terms`, flags strategy-like wording) and reads the whole diff.
+**Agents never move `main` and never push any branch: only the owner publishes.** Agents may edit files here and
+commit them to local topic branches (see "Version control"). Before promoting a branch to `main`, the owner runs
+`scripts/check-private.sh -r 'main..<topic>'` (blocks private terms listed in the git-ignored `.private-terms`,
+flags strategy-like wording) and reads the whole diff.
 
 This repo is a personal agent skills library distributed two ways:
 
@@ -62,19 +63,44 @@ for snapshots taken by hand.
    ```
 2. Add any reference files alongside it if the content warrants splitting.
 3. Add the skill's directory to the `skills` list of a plugin entry in `.claude-plugin/marketplace.json` (or add a new plugin entry), then run `claude plugin validate .`.
-4. Commit and push — skills.sh auto-indexes from the public GitHub repo.
+4. Commit it to its own topic branch (see "Version control"). skills.sh indexes it once the owner pushes `main`.
 
 ## Version control
 
 This repo uses [JJ (Jujutsu)](https://github.com/jj-vcs/jj) colocated with git. Use `jj` commands, not `git` directly.
 
-Common workflow:
+This checkout is a **megamerge**: a merge commit whose parents are all the unreleased topic branches, with a working
+copy `@` on top. Hermes loads `skills/` from it, so agents use every branch's edits at once, while the public gets
+only `main`. Topic branches are local bookmarks named after their subject (`torn-city`, `workflow`).
+
+**Keep this checkout on the megamerge.** Moving `@` elsewhere (`jj new main`, `jj edit <topic>`) removes the other
+branches' skills from disk for every running agent. To work on one branch alone, use a separate workspace.
+
+### Committing an edit (agents)
+
+Edits land in `@`. Move each one to the branch for its subject; other chats may have edits in `@` too, so name your
+paths. `@-` is the megamerge.
 
 ```bash
-jj describe -m "commit message"   # describe the current working copy commit
-jj new                            # start a new working copy on top
-jj bookmark set main -r @-        # advance main to the described commit
-jj git push --remote origin       # push to GitHub
+# Fold into an existing commit on a branch:
+jj squash --into <change> -u <paths>
+
+# Add a commit to a branch. To start a new branch, use main in place of the first <topic>:
+jj new --no-edit --insert-after <topic> --insert-before @- -m "<message>"   # prints the new change id
+jj squash --into <new change> -u <paths>
+jj bookmark set <topic> -r <new change>
+```
+
+Then check that `jj log -r 'conflicts() & main..@'` prints nothing and that `jj st` no longer lists your paths.
+`jj absorb` can do the first form for you, but it splits edits between commits: run `jj undo` if it reports a conflict.
+
+### Releasing a branch (owner)
+
+```bash
+scripts/check-private.sh -r 'main..<topic>'
+jj bookmark set main -r <topic> && jj bookmark delete <topic>
+jj rebase -s 'roots(main..@)' -d main   # moves the other branches and the megamerge onto the new main
+jj git push --bookmark main
 ```
 
 ## Git / SSH
