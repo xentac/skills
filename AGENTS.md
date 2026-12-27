@@ -21,9 +21,9 @@ state it neutrally, and leave out what it was used for. Strategy and preferences
 outside this repo.
 
 **Agents never move `main` and never push any branch: only the owner publishes.** Agents may edit files here and
-commit them to local topic branches (see "Version control"). Before promoting a branch to `main`, the owner runs
-`just check-private 'main..<topic>'` (blocks private terms listed in the git-ignored `.private-terms`,
-flags strategy-like wording) and reads the whole diff.
+commit them to local topic branches (see "Version control"). Before promoting a branch to `main`, the owner reads the
+whole diff. `just promote` runs `just check-private` first, which blocks private terms listed in the git-ignored
+`.private-terms` and flags strategy-like wording.
 
 This repo is a personal agent skills library distributed two ways:
 
@@ -71,37 +71,41 @@ This repo uses [JJ (Jujutsu)](https://github.com/jj-vcs/jj) colocated with git. 
 
 This checkout is a **megamerge**: a merge commit whose parents are all the unreleased topic branches, with a working
 copy `@` on top. Hermes loads `skills/` from it, so agents use every branch's edits at once, while the public gets
-only `main`. Topic branches are local bookmarks named after their subject (`torn-city`, `workflow`).
+only `main`. Topic branches are local bookmarks named after their subject (`torn-city`, `workflow`). The `megamerge`
+bookmark marks the merge; a branch is in flight when that merge contains it.
 
 **Keep this checkout on the megamerge.** Moving `@` elsewhere (`jj new main`, `jj edit <topic>`) removes the other
 branches' skills from disk for every running agent. To work on one branch alone, use a separate workspace.
 
 ### Committing an edit (agents)
 
-Edits land in `@`. Move each one to the branch for its subject; other chats may have edits in `@` too, so name your
-paths. `@-` is the megamerge.
+Edits land in `@`. Move each one to the branch for its subject. Other chats may have edits in `@` too, so these
+recipes take only the paths you name:
 
 ```bash
-# Fold into an existing commit on a branch:
-jj squash --into <change> -u <paths>
-
-# Add a commit to a branch. To start a new branch, use main in place of the first <topic>:
-jj new --no-edit --insert-after <topic> --insert-before @- -m "<message>"   # prints the new change id
-jj squash --into <new change> -u <paths>
-jj bookmark set <topic> -r <new change>
+just add <topic> "<message>" <paths>      # a new commit on top of a branch
+just squash <topic> <paths>               # fold into the branch's top commit
+just squash <change-id> <paths>           # fold into an older commit on a branch
+just start <topic> "<message>" <paths>    # a new branch on main
 ```
 
-Then check that `jj log -r 'conflicts() & main..@'` prints nothing and that `jj st` no longer lists your paths.
-`jj absorb` can do the first form for you, but it splits edits between commits: run `jj undo` if it reports a conflict.
+If the edits don't fit there, the recipe puts everything back and says why. `jj absorb <paths>` sends each edit to the
+commit that last changed those lines, but it can split them between commits: run `jj undo` if it reports a conflict.
+
+`just refresh` rebases the branches onto `main` and rebuilds the megamerge. Run it after `main` moves or after you
+change branches by hand. It never pushes. Run `just drop` and `just adopt` only when the owner asks, because they
+change which skills every running agent has.
 
 ### Releasing a branch (owner)
 
 ```bash
-just check-private 'main..<topic>'
-jj bookmark set main -r <topic> && jj bookmark delete <topic>
-jj rebase -s 'roots(main..@)' -d main   # moves the other branches and the megamerge onto the new main
-jj git push --bookmark main
+just promote <topic>...    # no topic: pick from a list
+just drop <topic>          # take a branch out of the megamerge without releasing it
+just adopt <topic>         # put a local branch in the megamerge
 ```
+
+`promote` runs `check-private` on every commit and lists them, then asks before it pushes `main`. Answer `d` to read
+the whole diff first. If anything fails before the push, it puts the repo back.
 
 ## Git / SSH
 
