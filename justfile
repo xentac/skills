@@ -41,12 +41,14 @@ default:
 #   just check-private 'main..<topic>'   # one branch, before promoting it to `main`
 #   just check-private                   # the working-copy change
 
-# Check the lines a revset adds for private terms, before publishing
+# Check the lines and messages of every commit in a revset for private terms, before publishing
 check-private revset='@':
     #!/usr/bin/env bash
     set -euo pipefail
     # Outside the pipeline, so that a revset jj can't resolve stops the check instead of passing it.
-    diff=$(jj diff --git --no-pager -r "$1" -- '~root:snapshots')
+    # Each commit's own diff, plus its message: a push publishes them all, even lines that a later commit removes.
+    diff=$(jj log --no-graph --no-pager --color never -r "$1" \
+        -T 'indent("+", description) ++ "\n" ++ self.diff("~root:snapshots").git()')
     added=$(printf '%s\n' "$diff" | grep -E '^\+[^+]' | sed 's/^+//' || true)
     if [ -z "$added" ]; then echo "No added lines."; exit 0; fi
     status=0
