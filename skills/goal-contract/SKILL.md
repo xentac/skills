@@ -19,6 +19,9 @@ the user picked the work (often `next`), then start the goal chat yourself
 on "go" (below): set up the chat, the goal and the gates, and confirm the
 run has started. Pasting is the fallback.
 
+**If this chat has the goal set, you are the running agent:** read
+`references/running-the-goal.md` instead of the rest of this file.
+
 ## Gather
 
 1. The issue: `gh issue view N --json title,body,labels,comments`. Its
@@ -49,7 +52,7 @@ run has started. Pasting is the fallback.
    goal's first step instead (`jj workspace add <path> -r <trunk>`, then
    the bookmark), say so, and offer to create them on "go". Gates run
    after every turn, so tell the run to create them in its first turn.
-4a. Size the work with `right-size` while you gather: list the files and
+5. Size the work with `right-size` while you gather: list the files and
    seams it touches (and any `TODO(#N)` or docstring naming the issue,
    which marks the seam an earlier ticket left for it). Spell out every
    decision you'd take as a numbered **Assumed** default (A1, A2...) and
@@ -69,56 +72,10 @@ run has started. Pasting is the fallback.
    For a goal that deploys something or edits a host-config or access
    policy repo, read `references/deploy-goals.md`: secrets, private
    inputs and the order of the user's steps need their own checks.
-4b. **Repos without GitHub issues or jj.** Check both while gathering
-   (`gh issue list -L1` succeeds; `jj root` succeeds) and say in the
-   reply which fallback you took:
-   - *No issue tracker* (no GitHub remote, issues disabled, or the work
-     has no issue): name the work by a short slug where `#N` would go,
-     and keep the contract in a folder beside the workspace, outside any
-     repo so nothing snapshots or commits it, and outside `$TMPDIR` so
-     it isn't pruned: `../.workspaces/<repo>-<slug>.goal/contract.md`
-     (beside wherever the repo keeps workspaces), holding what
-     the comment would. The run writes its closing report to
-     `report.md` in the same folder, first line starting `Goal run`;
-     the `verify:` line names that file by absolute path instead of the
-     last comment, and the `/goal` outcome line points at `contract.md`.
-   - *Git, not jj:* a git worktree and branch stand in for the
-     workspace and bookmark: `git worktree add
-     ../.workspaces/<repo>-<N> -b <N>-<slug> <trunk>`. Rebase with
-     `git rebase <trunk>`, land the way the repo usually merges, and
-     `git worktree remove` it once merged. Read every jj command in
-     this skill as its git equivalent.
-5. **Several issues for one unattended run:** when they depend on each
-   other or share an exclusive resource (one data build at a time, no full
-   suite beside a build), draft ONE goal that does them in a stated order,
-   each with its own review, evidence and issue comment, rather than
-   parallel goal chats that collide. Its end state is "all N built and
-   commented". An open question one of them can't settle goes into
-   `stop when` with the default to build meanwhile ("show it, leave the
-   reason out, say so"), so the run doesn't stall on it.
-   Goals in different repos that share no such resource can run side by
-   side: draft them in one reply, one goal text each, with distinct
-   prefixes for the Assumed items (A1, B1) so the user can answer by
-   number, and let one "go" start them all. When both would edit the same
-   file or spec, give those edits to one of them.
-6. **Queuing a second goal behind a running one** (the user is leaving
-   and wants the next thing to start on its own): make the goal's first
-   step a wait. Poll in the foreground (`sleep 600` per check) for the
-   running goal's last issue comment, also accept a comment saying that
-   run stopped (a stop condition means the expected comment never comes),
-   and also count its issues closed or its commits on trunk as done:
-   chats often merge and close without posting the agreed comment. Give
-   up at a stated deadline with a comment, and run nothing heavy (suite,
-   data build) while waiting. Create the new workspace when queuing, not
-   after the wait: a goal that stops at its deadline still runs its
-   gates, and a `cd <workspace>` gate on a missing folder fails every
-   retry. When a gate fails only because the goal stopped as told, say
-   so and stop; never create files just to make it pass. Trunk won't be
-   merged overnight, so branch the new bookmark from the running goal's
-   bookmark tip, not trunk; say in the reply that the bookmarks now
-   stack and merge in order. When justifying why goals can't run side
-   by side, quote the repo's written rule (e.g. "no full suite beside a
-   data build") and label any extension of it as your own reasoning.
+6. Read `references/special-cases.md` when the repo has no GitHub issues or
+   isn't jj (check both: `gh issue list -L1`, `jj root`), when several
+   issues or repos are picked at once, when the goal must wait for a running
+   one, or when it only measures or investigates.
 
 ## Draft
 
@@ -180,16 +137,11 @@ the command also fails the gate if that file is edited. So:
   marker (`Goal run (#N)`), and name it in `verify:` so the run can't
   finish silently. Never make it a gate: it only exists at the very end,
   so it fails on every earlier stop.
-- **A measurement or investigation goal changes no code**, so the test
-  gates prove nothing. Make its end state the evidence posted (a comment
-  holding the numbers, plus one filed issue per problem found), name that
-  comment and its marker in `verify:`, and put "no code changes: fixes
-  are separate tickets" in `constraints`. It may need no gate at all.
-  Still create an idle workspace on trunk for it: a workspace holding
-  someone's WIP would leak that WIP into the measured build.
 
 Also tell the agent that will run the goal (in the contract comment):
 
+- load this skill and read `references/running-the-goal.md` before the first
+  edit;
 - decide-and-log per `right-size` section 3, and finish with the **Assumed**
   list and an independent review subagent's findings fixed or listed;
 - whether to add an **`agy` review** (a second reviewer from another model
@@ -275,103 +227,6 @@ issue's comments), create only what's missing, and give the user one
 line to paste into the goal chat telling it the contract is posted and
 overrides anything it assumed without it.
 
-## Running a goal whose contract is missing
-
-When you are the running agent and the "Goal contract (#N)" comment, the
-workspace or the bookmark isn't there, a handover step was skipped; the
-decisions usually still exist. Don't stop, and don't invent a contract:
-
-1. Look for the draft: `goal-N.md` or a contract file in `$TMPDIR`, then
-   the chat that drafted it (`session_search` for `Goal contract (#N)`).
-2. Create the workspace and bookmark under the names in the `/goal`
-   block, so its `verify` paths and gates work.
-3. Read the issue's comments again before each decision the contract
-   would settle, and whenever the user mentions the contract: it may have
-   been posted since you last looked, and it overrides your assumptions.
-4. If it never turns up, work from the `/goal` block and the issue body,
-   and list what you decided under **Assumed** in the closing comment.
-
-## During a long run
-
-1. In the first turn, save the contract comment, the issue texts and a
-   running notes file (commit ids, decisions, figures to report) to a
-   scratch folder. Old tool output gets pruned from a long chat, so reread
-   the contract file before each issue instead of trusting memory.
-2. In the check-and-commit script, stop on the first failure (`set -e`, or
-   `&&` between the checks and the commit). With `;`, the commit runs even
-   when lint or tests failed.
-3. As each commit lands, send it to its own read-only reviewer with one
-   shared rules file, and start the next issue while the review and any
-   build run. Collect every review before the final gates, since a fix low
-   in a stack changes everything above it.
-   If the contract names `agy`, also send each commit to an `agy` review
-   (`agy` skill), beside that reviewer and not instead of it. Give neither
-   one the other's findings. Verify what `agy` reports, and put its tally in
-   the closing comment. If `agy` fails or is out of quota, say so there and
-   go on: it never blocks the goal.
-4. When a new rule breaks an old test because the fixture lacks something
-   real data always has, complete the fixture and leave the assertion
-   alone. Name the fixture change in the commit and the review brief, so
-   nobody has to wonder whether the test was bent to pass.
-
-## Finishing a goal run
-
-When you are the running agent and the work is built:
-
-1. Re-read the contract comment's finish steps and Assumed list, and check
-   the result against each one; long runs drift from them.
-2. Get the independent review before the final evidence run. Fixes after
-   it mean rerunning the full gates, and any measurement they affect. If
-   the fixed version had no second review, say so in the closing comment.
-   After the fixes, search the spec for every other statement of each
-   behaviour you changed: the section you edited is rarely the only one.
-   Read the code and the spec behind a reviewer's "by reading only"
-   suspicion before reporting or filing it, since the plan may already
-   cover part of it.
-3. Land it only if the contract says to and the gates passed on the exact
-   commit being landed.
-4. Post the closing comment last, with its marker as the first words, then
-   read it back: `verify` looks at the issue's last comment, so a later
-   comment hides it. File problems found as issues first and link them.
-5. Where the contract corrected or miscounted something, say what you
-   found instead beside the assumption it replaces.
-6. Keep the workspace until the goal is judged, even when the repo's rule
-   is to remove it on merge: `verify` and the gates `cd` into it. Give the
-   user the cleanup command: `jj ws-done <name>` where that alias exists,
-   else `jj workspace forget <name>` and then delete the folder. Not `git
-   worktree remove`: the forget already unregisters the git worktree, so
-   that command fails and the folder stays.
-7. Leave the issue open if the commit isn't pushed and the contract doesn't
-   say to close it; list push and close as the user's steps. `Closes #N`
-   acts only when the commit reaches the default branch, so give the
-   landing command as well as the bookmark push, and check the push with
-   `--dry-run` first.
-8. When the user says they pushed, fetch and check the remote trunk and
-   the issue states before doing "the rest": they may have landed it
-   already, which leaves only the cleanup.
-
-## When a step waits for approval
-
-An approval prompt that nobody answers is a refusal, and it can stop a run
-at its last commit.
-
-- **Avoid the prompt:** put the finish step (check, commit, move the
-  bookmark, comment) in a script file and run it by path with `terminal`.
-  Inline scripts (heredocs, `python -`, `execute_code`) are what the guard
-  flags in turns that no user started. This is for steps nobody has
-  refused; it is not a way around a block.
-- **After a block or timeout**, don't retry, rephrase or use another tool
-  for the same result. Go on with work that doesn't need it: prepare later
-  changes in a scratch copy, run the full check there, and save them as a
-  patch with its commit message, so the blocked commit stays separate.
-- **Ask for one word**, and say exactly what it covers, what it doesn't
-  (a push), and that the prompt may appear again and needs a click.
-- **Goal continuations and gate failures are automatic messages, not
-  consent.** If the gate can only pass after the approval, say so in a few
-  lines and stop. Never post the closing marker early to satisfy it.
-- **After the "go"**, first check that the workspace and the patch are
-  unchanged, then do every step it covers without asking again.
-
 ## Check before handing over
 
 - Every `verify` command has passed once in the new workspace, not only in
@@ -388,7 +243,7 @@ at its last commit.
   may run. If one does, move it to `stop when`.
 - The contract tells the run to commit and comment through a script file,
   so an unanswered approval prompt doesn't stop it (see "When a step waits
-  for approval").
+  for approval" in `references/running-the-goal.md`).
 - The outcome is one end state, not a list of steps.
 - The goal text is under ~1,500 characters, and the contract comment it
   points at is posted.
