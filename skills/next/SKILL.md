@@ -107,6 +107,13 @@ back on.
      Show them as a small table (run, tickets, what the user gets), name
      the earliest run after which X is possible and what is still missing
      then, and list the steps only the user can do.
+     Put a ticket before X only when X fails without it. Then compare
+     what the product already promises its users (login page, terms,
+     disclosure) with the open tickets: a promise that nothing builds yet
+     (deletion, retention) sets a deadline of its own, such as "before the
+     second user" or "within 30 days". Say which runs can go side by side.
+     Take the user's steps from the runbook of the repo that deploys, not
+     from memory, because its verbs and their order differ per repo.
 2. **Map:** always include it. Paste
    `$TMPDIR/next.md` as it is, under a `**Map**` line:
    epics with a done/total bar and their open children, then the open
@@ -177,8 +184,11 @@ pick):
    the user's earlier answers live there, not in the old chat.
    If the picked leaf is S, offer to bundle its siblings that finish the
    same epic into one goal.
+   A pick of several runs ("run 1 and 2") gets one reply that plans all
+   of them, and one "go" starts them.
 2. Go back and forth here until the user says go. Fold their changes into
-   the Assumed list.
+   the Assumed list. Naming a run from the pick-list picks it for planning;
+   it is not the "go" for the writes.
 3. On "go", make goal-contract's writes: post the "Goal contract (#N)"
    comment, create the workspace and bookmark.
 4. Start it with `hermes-chats goal`, as goal-contract's "Starting the
