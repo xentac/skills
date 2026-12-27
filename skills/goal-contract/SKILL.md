@@ -63,6 +63,12 @@ run has started. Pasting is the fallback.
    cheap read-only probe: a finished spec can predate a known fact, and
    the run would build and test the mistake faithfully. Put each
    correction in the Assumed list with the docs it changes.
+   Check the ticket against its open neighbours too: a setting whose
+   effect another ticket builds, or a button whose endpoint doesn't exist
+   yet, would ship dead. Move it to that ticket as an Assumed default.
+   For a goal that deploys something or edits a host-config or access
+   policy repo, read `references/deploy-goals.md`: secrets, private
+   inputs and the order of the user's steps need their own checks.
 4b. **Repos without GitHub issues or jj.** Check both while gathering
    (`gh issue list -L1` succeeds; `jj root` succeeds) and say in the
    reply which fallback you took:
@@ -90,6 +96,11 @@ run has started. Pasting is the fallback.
    commented". An open question one of them can't settle goes into
    `stop when` with the default to build meanwhile ("show it, leave the
    reason out, say so"), so the run doesn't stall on it.
+   Goals in different repos that share no such resource can run side by
+   side: draft them in one reply, one goal text each, with distinct
+   prefixes for the Assumed items (A1, B1) so the user can answer by
+   number, and let one "go" start them all. When both would edit the same
+   file or spec, give those edits to one of them.
 6. **Queuing a second goal behind a running one** (the user is leaving
    and wants the next thing to start on its own): make the goal's first
    step a wait. Poll in the foreground (`sleep 600` per check) for the
@@ -368,7 +379,11 @@ at its last commit.
   `hermes-chats goal ... --check` runs them and creates nothing.
   Time the full check on a cold cache where you can: over 300 s it can't
   be a gate, and its length times the number of commits is often most of
-  the run, so base any time estimate on it.
+  the run, so base any time estimate on it. To time it while drafting,
+  before a workspace exists, point the build output at scratch (for
+  example `CARGO_TARGET_DIR=$TMPDIR/<name>`), so the user's checkout stays
+  as it was and the first run is really cold. A flake check that ends in
+  seconds came from the store and says nothing about the cold time.
 - Nothing in `verify` needs a key, network access or a step only the user
   may run. If one does, move it to `stop when`.
 - The contract tells the run to commit and comment through a script file,
