@@ -30,13 +30,21 @@ never "deployed".
 5. **Find in-flight features that touch the same unmergeable file** (a lock
    file, a sops file). Two changes to one sops file conflict on its MAC
    whatever keys they add, so one has to land first. Put that order in the
-   user's steps.
+   user's steps. The running agent checks this again before the closing
+   comment, because a feature can land between the draft and the run, and
+   its step is then out of date.
 
 ## Secrets
 
 - The run never reads or writes a secret. The user adds it, with a command
   that the run writes out and that never prints the value or puts it in the
   process list (`sops set --value-stdin`).
+- Make that command call the service's own key generator, and pipe it through
+  `jq -R .`, because `--value-stdin` wants JSON. A description such as "32
+  random bytes" gets a hex key where the service wants base64, and no build
+  notices: the service fails at its first start and the deploy rolls back. Try
+  the command on a throwaway sops file, and start the real binary with the
+  result.
 - sops-nix checks at build time, not at evaluation, that each declared key
   exists in the file. So before the user adds the secret:
   - the gate is an evaluation (`nix eval --raw
@@ -59,6 +67,11 @@ the order matters:
 3. Deploy.
 4. Prove it from the user's side: log in and trigger one real result.
 
+When the service's trunk moves after the feature was prepared, the feature still
+pins the old version. Add the lock update to the steps, or the deploy ships code
+without the new work. Before you repeat the steps to a user who comes back later,
+check which ones are done and whether a deploy already failed.
+
 Pushing a branch and opening a pull request in the policy repo is visible
 outside the machine, so name it under "Only you can decide" and say that
 "go" covers it and the merge stays with the user.
@@ -68,3 +81,11 @@ outside the machine, so name it under "Only you can decide" and say that
 Check each alert rule against the service's first minutes: a "last success"
 metric that starts at 0 makes an age rule true as soon as the first user
 exists. Give the rule a short `for`, and record it as an Assumed default.
+
+Read the metric's code as well as the spec's rule table. A signed value
+("theirs minus ours") needs `abs()`, or the rule misses one direction.
+
+Check that an alert can still go out when its own condition is true. An
+alert about a used-up message quota that goes through the same provider
+from the same address can be refused for the same reason. If so, say it in
+the runbook and in the closing comment.
