@@ -50,6 +50,21 @@ run it. If you find nothing, say what you checked.
 measured. Ask for the strongest case against it, another explanation of the
 same evidence, and the cheapest test that would tell them apart.
 
+**Audit assumptions.** Use it when a basic definition turned out wrong while
+code, tests, and docs all agreed on it. In the brief:
+
+- quote the owner's own statements, and say how to recognise others in the
+  repo. Everything else (docstrings, glossary, passing tests) shows only what
+  an earlier author believed, so agreement with it proves nothing;
+- define an assumption: anything the code decides about the domain that the
+  owner could disagree with (what counts, when it starts and ends, who gets
+  credit, grouping keys, missing values, thresholds);
+- list the known issues, so it doesn't report them again;
+- ask for two lists: what contradicts the owner, and what nobody confirmed,
+  each item with file:line, one example, and a yes/no question for the owner;
+- give one topic and its full file list per run, and ask which files it read
+  completely.
+
 **Research a public question.** Ask for the answer, a primary source URL for
 each claim, and what it couldn't confirm.
 
@@ -69,6 +84,9 @@ python3 <this skill>/scripts/agy_run.py --brief "$TMPDIR/brief.md" \
 - Add `--uv-cache` when the tests run through `uv`.
 - `--resume <run folder>` with a new brief asks a follow-up in the same
   conversation. It sees the old commit, so review a fix with a new run.
+- For several commits, run them one after another from one background script,
+  and save each report as `agy-<issue>-<sha>.md` in the scratch folder. A long
+  chat loses old tool output, and the tally is counted from these files.
 - One run needs about 400 MB of memory.
 
 **Exit 0 is the only finished report.** On exit 1, give the reason it printed
@@ -81,7 +99,9 @@ can: its deny rules stop its file reader, while its shell still runs `cat`.
 ## 4. Verify, then report
 
 Check every finding against the code before you repeat it or act on it:
-reproduce the failing case, or read the code and the spec behind it. Every
+reproduce the failing case, or read the code and the spec behind it. A
+made-up failing case shows that something can happen, not that it does: where
+real data exists, count how often it happens before you call it a problem. Every
 finding ends up as **confirmed**, **wrong** (with the reason), or **the user's
 call**.
 
