@@ -20,7 +20,8 @@ on "go" (below): set up the chat, the goal and the gates, and confirm the
 run has started. Pasting is the fallback.
 
 **If this chat has the goal set, you are the running agent:** read
-`references/running-the-goal.md` instead of the rest of this file.
+`references/running-the-goal.md` instead of the rest of this file, and
+`references/finishing-the-goal.md` when the last issue is built.
 
 ## Gather
 
@@ -64,18 +65,50 @@ run has started. Pasting is the fallback.
    Check the spec's claims about outside systems (API responses, access
    rules, install paths) against the domain skills, saved snapshots and a
    cheap read-only probe: a finished spec can predate a known fact, and
-   the run would build and test the mistake faithfully. Put each
-   correction in the Assumed list with the docs it changes.
+   the run would build and test the mistake faithfully. Where the tickets
+   hold captured responses, apply each spec rule to them by hand: a rule
+   can contradict the capture it was written from (a "ready" time that is
+   set while the thing can't be ready yet). Put each correction in the
+   Assumed list with the docs it changes. For a field nobody has captured,
+   have the contract limit a parse failure to that feature, and list the
+   hand check as left, not as a reason to stop. When only the user can
+   fetch a missing fact (it needs their key), give them the exact request
+   and where to post the answer, and a default that works without it.
+   Trace each new kind of case through the existing code by hand, from
+   input to effect, and name in the contract every place where it would
+   silently do nothing (a cursor that starts at "now" skips an event that
+   is always reported late). Tests written from the spec alone can miss
+   these, and the run finds them late.
+   Check the spec against itself where it stores or sends a secret: "only
+   the hash is stored" and "a retry sends the same link" can't both hold
+   for a random token, but can for one derived from a key. A token in a URL
+   also lands in the access logs of any proxy in front of the service, so
+   look at that config and name the leak in the contract.
+   Check each limit the same way: a route that takes requests without a
+   session or from other sites must not share a rate limit with the login,
+   because any website can then use up the user's login attempts. Write the
+   purpose beside each such rule ("nobody can lock a user out"), so the run
+   can tell when the rule itself defeats it.
    Check the ticket against its open neighbours too: a setting whose
    effect another ticket builds, or a button whose endpoint doesn't exist
    yet, would ship dead. Move it to that ticket as an Assumed default.
+   A narrow rule that a wider open ticket would replace stays out: block it
+   on that ticket and tell the user, with the size of each fix.
    For a goal that deploys something or edits a host-config or access
    policy repo, read `references/deploy-goals.md`: secrets, private
    inputs and the order of the user's steps need their own checks.
-6. Read `references/special-cases.md` when the repo has no GitHub issues or
+6. Keep a notes file in scratch while you read, and add each seam, spec
+   rule and decision to it before the next batch of reads. Gathering for
+   several tickets reads whole files and long issues, and old tool output is
+   cleared from the context, so without notes you read the same files again.
+   When a result was cleared but its placeholder names a saved file, read
+   that file instead of repeating the command.
+   For the same reason, read the sections a ticket names, not whole modules.
+7. Read `references/special-cases.md` when the repo has no GitHub issues or
    isn't jj (check both: `gh issue list -L1`, `jj root`), when several
    issues or repos are picked at once, when the goal must wait for a running
-   one, or when it only measures or investigates.
+   one, or when it simulates, reads another repo's data, or only measures or
+   investigates.
 
 ## Draft
 
@@ -88,6 +121,8 @@ on every turn. So split the contract in two:
    the acceptance tests, the full constraints, and the finish steps
    (docs to update, review, gates, closing comment). Write it to a
    scratch file and post it with `gh issue comment N --body-file <file>`.
+   Read it back with `diff -B` against the file: `gh ... -q` adds a final
+   newline, so a plain `diff` reports a difference that isn't there.
    It's also a durable record of the decisions.
 2. **The goal text** keeps only what the judge must check, because
    the judge sees the goal text and the agent's reports, never the
@@ -127,6 +162,10 @@ the command also fails the gate if that file is edited. So:
 - put only fast checks in gates. A full suite that can outlast 300 s goes
   in the `verify:` line, where the judge checks it, never as a gate that
   times out on every retry;
+- a numeric floor ("at least X of Y still match") names the command that
+  measures it, every dataset it holds for, and what to do when it is missed
+  (take the change out, or stop). It goes in the contract comment, since
+  tests and lint can all pass while it fails;
 - "don't edit existing tests to make them pass" goes in `constraints`;
   use `--freeze` for a test file that must not change at all.
 - a gate may name a test file the run will create (a targeted pytest of
@@ -142,6 +181,10 @@ Also tell the agent that will run the goal (in the contract comment):
 
 - load this skill and read `references/running-the-goal.md` before the first
   edit;
+- two separate lists: what the goal chat loads (this skill, `commit-messages`,
+  the version control skill) and what each builder subagent loads and reads
+  (domain and code skills, repo docs, the issue). One combined list makes the
+  goal chat load everything and compact within minutes;
 - decide-and-log per `right-size` section 3, and finish with the **Assumed**
   list and an independent review subagent's findings fixed or listed;
 - whether to add an **`agy` review** (a second reviewer from another model
@@ -193,6 +236,25 @@ working:** it drops the gates and pauses the goal. Check the state first and
 add only what's missing (`references/gateway-start.md`, "Repairing a goal
 that is already running").
 
+**When the user changes or answers something after the run has started,**
+put it where the run will look. A new comment alone can be missed:
+
+1. Post the detail as a comment on the issue, unless the run has already
+   posted its closing comment, which must stay last.
+2. Fetch the live contract comment, change the Assumed item it replaces in
+   place, mark it as the user's answer with a link to the detail, and read
+   it back (`gh api -X PATCH repos/<owner>/<repo>/issues/comments/<id> -F
+   body=@<file>`).
+3. Tell the user the run may still be working from an older copy, and give
+   them one line to paste into its chat. Say that the run has seen the
+   change only after finding it in that chat's messages.
+
+If the closing comment is already there, the change needs its own test or a
+new goal. Before using the old workspace, check that its files aren't still
+changing: the user may be talking to that chat after its goal ended, and a
+"paused" goal doesn't mean an idle chat. For a new goal, branch from the
+finished work into a new workspace.
+
 Never start the goal chat as a tmux session or a background `hermes`
 process: the user can't see it in the sidebars, and it outlives an
 archived chat as a process nobody finds (a finished goal chat once held
@@ -208,7 +270,10 @@ itself instead.
 ## Reply shape
 
 Unless the user asks for something else, put these in order: a one-line
-**Sizing**; what the run will do (numbered, with file and seam names);
+**Sizing**, with the expected length and finish time when you have a basis
+for them (an earlier run in the same repo, from `created_at` in
+`hermes-chats goals --all --json` to its closing comment, scaled by the
+number of tickets; the measured length of the checks; run `date` first); what the run will do (numbered, with file and seam names);
 the **Assumed** list; "Only you can decide" (numbered, each with a
 recommendation and the default the goal builds meanwhile); then the
 goal text and the list of gates, to read, not to paste. Post the
@@ -218,7 +283,9 @@ it's posted yet. "Tell me what to prompt" counts as asking: the user may
 paste the text into a new chat the moment it appears, so post the comment
 (and create the workspace) before showing text that points at them. End with
 anything not yet created, and stop. On "go", start the goal chat yourself
-(above). Close the reply with "Say go and I'll start it", so nobody sets the
+(above). A yes to "shall I write the contract?" covers the workspace, the
+comment and `--check`, not the start: the user hasn't seen the Assumed list
+yet. Close the reply with "Say go and I'll start it", so nobody sets the
 goal twice.
 
 If the user already pasted the block before the writes existed: check
@@ -232,6 +299,11 @@ overrides anything it assumed without it.
 - Every `verify` command has passed once in the new workspace, not only in
   the main checkout: that proves the deps and paths there. For the gates,
   `hermes-chats goal ... --check` runs them and creates nothing.
+  If one fails on untouched trunk, find the cause before starting, or the
+  run spends its retries on a fault it didn't make. For a test that only
+  fails under load, rerun it alone a few times, file an issue, and name the
+  test in the contract: rerun it, don't count it as a gate failure, don't
+  fix it here.
   Time the full check on a cold cache where you can: over 300 s it can't
   be a gate, and its length times the number of commits is often most of
   the run, so base any time estimate on it. To time it while drafting,
