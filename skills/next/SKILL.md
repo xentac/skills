@@ -241,6 +241,14 @@ project, and say why.
 
 ## Archive this chat
 
+When the user asks "anything else?" before archiving, check instead of
+answering from memory: each run started here is still going, answers given
+after its start reached its contract (`goal-contract`, "When the user changes
+or answers something"), evidence in the scratch folder that an issue relies
+on is saved somewhere that isn't pruned, and nothing agreed lives only in
+this chat. Then archive, and reply with what continues where, the steps only
+the user can do, and what to start next.
+
 This chat is done once `hermes-chats open` or `hermes-chats goal` has
 exited 0. Never archive after any other exit code: nobody would be
 watching for a run that never started. Offer to
