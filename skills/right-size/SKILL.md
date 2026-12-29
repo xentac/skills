@@ -21,6 +21,22 @@ then follow whichever they pick. A nudge, never a gate.
 
 Look at what the change touches before sizing it (files, callers, tests,
 open issues on the same area: `gh issue list --search "<keywords>"`).
+For a new setting or concept, also search the spec and `GLOSSARY.md` for
+the nearest existing or planned one and put the new one in the same place:
+it shows who owns that kind of choice, which the code alone may not.
+
+Search trunk, not the files on disk (`jj file show -r main <path>`, `git
+grep <word> main`): the main checkout often sits behind trunk while work
+lands from other workspaces, so a feature can look missing when it is
+already built. Search closed issues as well.
+
+**When the ask is partly built, or reverses a recorded decision**, answer
+with that first: what happens today, which decision made it so (link it),
+and what the change would cost. If there are real forks, such as a variant
+of the existing thing or a new one with its own settings, give them as
+numbered options with a recommendation. After the answer, change every
+place that states the old decision (spec, test names, comments) in the same
+commit, or the next session restores it.
 
 - **Tiny**: one value, label, copy or toggle; reversible; existing tests
   cover it. → Do it. Commit on trunk with `(#N)`. No questions.
@@ -34,11 +50,32 @@ open issues on the same area: `gh issue list --search "<keywords>"`).
   multi-session. → `grill-with-docs` in one session, then `to-spec`,
   `to-tickets`, `implement-spec`.
 - **Foggy**: you can't see the way from here to done. → `wayfinder`.
+- **Already planned**: a map, spec, ADR or tickets exist, even if the user
+  asks for "a structure to plan it". → A catch-up round, not a new
+  grilling (see below).
 - **Broken**: a bug that resists a first look. → `diagnosing-bugs`.
 
 The workflow skills named here (`grill-with-docs`, `to-spec`, `wayfinder`
 and the rest) are Matt Pocock's engineering skills; use them where
 installed.
+
+**Catch-up round** for work that is already planned:
+
+1. Read the map, the spec, every ticket with its blockers, and past chats
+   on the topic (`session_search`). Search closed issues too: the map often
+   holds the answer to a question you are about to ask.
+2. Compare the plan with what is real now: the code on trunk, pinned
+   versions, live metrics, and blockers in other repos. Plans go stale
+   through resizes, version bumps, and tickets that are finished but open.
+3. Reply with the ordered steps, the drift you will fix, the **Assumed**
+   list, and only the questions that are still real forks.
+4. On the answers, fix the spec and ticket text for what was agreed. Keep
+   new scope that the answers raise as a proposal until the user says yes.
+5. Then draft the goal for the first unblocked ticket (`goal-contract`).
+
+Close a finished-looking ticket only when each of its acceptance checks is
+proven. Code on trunk or one arriving metric doesn't prove the deployed
+rest.
 
 **Signals that more process is needed** (bump one size up):
 
@@ -86,6 +123,12 @@ goal chat when they say go. A plain chat turn stops when the
 reply ends; a `/goal` keeps going until the gates pass, which is what "work
 while I sleep" needs.
 
+**Size the whole set, not the first ticket.** When a question like "what's
+left?" turns up several specified tickets on the same code, offer one goal
+run for all of them, in a stated order, instead of starting the first one
+in this chat: the setup and the decisions are shared, and the user would
+otherwise have to come back for each ticket.
+
 ## 3. Decide and log, don't ask everything
 
 When a question has an answer you would recommend with confidence, take it,
@@ -96,6 +139,20 @@ and record it as **Assumed** in the issue or the final report:
 - A1: timeouts count as failures, as the existing retry code does.
 - A2: kept the old column for one release, then remove it in #NNN.
 ```
+
+List only assumptions that affect the step being built next, and say in a
+few words what each named component is for. The user can't confirm a choice
+about a part whose purpose they don't remember, and a choice for a later
+step can wait for that step.
+
+**"Configurable" is a fork until you know who sets it**: the operator (flag,
+env var, module option), each user (stored setting, API, UI), or each item.
+"On the server" can mean only that the server stores or enforces it. In an
+app where users already have settings for the same feature, take per-user as
+the default reading. Settle it before building, because each answer is a
+different change (a flag against a migration, API and UI), and a wrong guess
+is thrown away whole. If the scope is still open after reading the code and
+spec, ask that one question.
 
 Ask only about: policy, privacy and data sharing, the meaning of a metric
 or term, anything irreversible, and real forks where you can't tell which
