@@ -13,7 +13,8 @@ When the work is built:
 2. Get the independent review before the final evidence run. With several
    commits, make the last one a review of the whole diff against trunk, even
    if each commit had its own: it covers the fix commits and what the tickets
-   do to each other, where new faults hide. It doesn't replace the review of
+   do to each other, where new faults hide. Its brief carries the block from
+   `right-size` (`references/review-findings.md`) too. It doesn't replace the review of
    a security-relevant commit: a wide review can mention a fault as wording
    that the focused one proves with a probe, so wait for both. Start it as soon as the last
    issue's commit is in, and hold small wording fixes until it reports, so

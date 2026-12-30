@@ -120,7 +120,9 @@ Don't stop, and don't invent a contract:
    gates. Have the reviewer check each figure and claim in the commit message
    and docs against the saved output, because a message written from memory
    can be false while the code is right.
-   Put three more things in the shared rules file, since a reviewer knows
+   Put the block from `right-size` (`references/review-findings.md`) in the
+   shared rules file: a finding needs proof, and an unproven one doesn't block.
+   Put three more things in there, since a reviewer knows
    neither this chat nor its limits: run probes as script files by path
    (inline scripts and recursive deletes wait for an approval nobody gives);
    print counts, never raw private rows, because its tool output is saved
