@@ -83,6 +83,18 @@ branches' skills from disk for every running agent. To work on one branch alone,
 
 ### Committing an edit (agents)
 
+Work in your own workspace, not in this checkout. An edit made here is live for every running agent before the owner
+has read it.
+
+```bash
+mkdir -p ../.workspaces
+jj workspace add ../.workspaces/skills-<topic> --name <topic> -r megamerge
+```
+
+There, `just start` makes `agent/<topic>`. Show the owner the diff. `just adopt <topic>` is theirs, and puts it in the
+megamerge. To build on a `feat/` branch, add `--on <that-topic>` before the paths. Edit this checkout only when the
+owner asks for it.
+
 Edits land in `@`. Move each one to the branch for its subject. Other chats may have edits in `@` too, so these
 recipes take only the paths you name:
 
