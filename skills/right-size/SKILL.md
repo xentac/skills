@@ -1,13 +1,14 @@
 ---
 name: right-size
 description: >-
-  Match the process to the size of the ask. Use at the start of any request
-  to build, fix, change or plan code, when the user pivots to a new topic
-  mid-chat, when a message starts with "aside:" or "idea:", and when the
-  user is about to leave work running ("going to bed", "keep working",
-  "overnight", "while I'm away"). Nudges
-  toward a lighter or heavier workflow when the ask and the process don't
-  match, captures asides as issues, and keeps work traceable in jj/git.
+  Use before you build, change, or explore data or an idea. Matches the
+  process to the size of the ask. Use it at the start of any request to
+  build, fix, change, plan, or publish something, when the user pivots to a
+  new topic mid-chat, when a message starts with "aside:" or "idea:", and
+  when the user is about to leave work running ("going to bed", "keep
+  working", "overnight", "while I'm away"). Nudges toward a lighter or
+  heavier workflow when the ask and the process don't match, captures asides
+  as issues, and keeps work traceable in jj/git.
 ---
 
 # Right-size
@@ -38,11 +39,15 @@ numbered options with a recommendation. After the answer, change every
 place that states the old decision (spec, test names, comments) in the same
 commit, or the next session restores it.
 
+- **Explore**: a question to a pile of data, or an idea to try, where a wrong
+  answer costs nothing yet. → Quick and messy is fine: no spec, tests, or
+  review, and nothing gets published. Follow `references/explore.md`.
 - **Tiny**: one value, label, copy or toggle; reversible; existing tests
   cover it. → Do it. Commit on trunk with `(#N)`. No questions.
 - **Small**: one module, clear behaviour, a test can pin it. → Test first,
-  build, run the gates, one independent review subagent, then land. List
-  any **Assumed** decisions (section 3).
+  build, run the gates, one independent review subagent (its brief carries
+  the block in `references/review-findings.md`), then land. List any
+  **Assumed** decisions (section 3).
 - **Medium**: several modules or one subsystem; the outcome is clear but
   needs many steps. → A `/goal` run with gates: draft it with the
   `goal-contract` skill. Decide-and-log, review at the end.
@@ -58,6 +63,11 @@ commit, or the next session restores it.
 The workflow skills named here (`grill-with-docs`, `to-spec`, `wayfinder`
 and the rest) are Matt Pocock's engineering skills; use them where
 installed.
+
+**Explored work leaves Explore** as soon as someone else will see it, other
+code will read it, or a decision will rest on it. Say so before you go on, and
+do the steps in `references/explore.md` first. A result that looks right is
+not a reason to skip them.
 
 **Catch-up round** for work that is already planned:
 
