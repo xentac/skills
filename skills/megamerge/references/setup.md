@@ -53,6 +53,17 @@ its body with `{{ _branch_lib }}` for the shared helpers. A `promote` can use
 `promotion`, `confirm`, `guard` and `line_up`, and then needs no `_promote-`
 recipes.
 
+### In a new repo
+
+`just start` and `just add` fail until the merge exists, and `just refresh`
+makes it only while `@` is empty. So make the first branch by hand:
+
+1. `jj git init --colocate .`, then `jj commit` the scaffold by path and run
+   `jj bookmark create main -r @-`.
+2. `jj commit` the first feature, and run
+   `jj bookmark create feat/<topic> -r @-`.
+3. Run `just refresh`. From here on, use the recipes.
+
 ## 2. Sort the existing work into branches
 
 Try it first on a full copy (`cp -a`, so unpushed commits come along). Point
