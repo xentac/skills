@@ -45,10 +45,16 @@ Needs a Limited key with faction API access.
 - `respect_gain` is the **attacker's** gain and `respect_loss` the
   defender's faction's loss (about a quarter of it). So the score an
   incoming hit gave the enemy is its `respect_gain`. A ranked war score is
-  the sum of `respect_gain` over `is_ranked_war` attacks, and it matches
-  `rankedwarreport` exactly, per faction and per member. The report's
-  per-member `attacks` = that member's `is_ranked_war` hits with
-  `respect_gain > 0` (assists, losses and the like aren't counted).
+  the sum of `respect_gain` over hits with `modifiers.war` above 1. It
+  matches `rankedwarreport` per faction and per member, and the report's
+  per-member `attacks` counts the same hits (not assists, losses and the
+  like). Read from attack lists in Dec 2026; no Torn page confirming it was
+  found.
+- **`is_ranked_war` isn't the same test.** In ordinary wars, it gives the
+  same hits when `respect_gain > 0`. In a war with a weapon rule (such as
+  frying pans only), a hit that breaks the rule still pays respect, but its
+  `modifiers.war` is 1 and the report leaves it out. Such hits kept the
+  `is_ranked_war` mark in one war and lost it in another.
 - **`fair_fight` is 1.0 on losses and stalemates**, so it only reflects the
   matchup on wins. It's rounded to 2 decimals and bounded at 1.00 and
   3.00.
@@ -144,32 +150,46 @@ A public key is enough.
 ## Distraction (group attacks)
 
 From the wiki's Distraction and Attack pages (checked against Wayback
-copies from 2025-03-23 and 2026-03-09); the cap of 25 dates from patch
-#361 (Dec 2024):
+copies from 2025-03-23 and 2026-03-09, and the live page in Dec 2026);
+the cap of 25 dates from patch list 361 (12 Nov 2024):
 
 - The level is **personal to each attacker**. For attacker X, D is the
   number of *other* players who made an aggressive action against the
   defender in the last 30 s. It resets to 0 when X makes an aggressive
-  action, and it can carry over from an earlier fight on the same
-  defender. It's capped at 25.
+  action. It's capped at 25.
+- **It carries over between fights:** an attack within 30 s of another
+  player's aggressive action on the same defender is treated as a group
+  attack.
 - **Every action except reloading and injecting temporary booster needles
-  is aggressive**, so misses and temporary items count, not just hits.
+  is aggressive**, so misses and temporary items count, not just hits. The
+  wiki doesn't mention other non-damaging turns (escape attempts, other
+  boosters), so check those against attack logs.
 - **Aggression:** each time X takes a turn, the defender gets a turn back
   with chance 1/(D+1). **Suppression:** the defender's Defense and
   Dexterity are multiplied by 1/2^D.
-- Good group play rotates turns: act when your level equals the number of
-  allies present. Acting back to back at level 0 wastes the debuff.
 
-Turn-skipping weapon bonuses (wiki Weapon Bonus and Status Effect pages):
+Weapon bonuses that cost a turn (wiki Weapon Bonus and Status Effect
+pages):
 
 - **Stun** (general bonus, 10–40%): chance to make the opponent miss their
   next turn.
 - **Shock** (unique bonus, 75–100% depending on the weapon): the same
   effect at a much higher chance. Needs a damaging hit.
+- **Wind-up** (clubbing, piercing, and slashing weapons, 125–221%): the
+  attacker spends their own turn winding up the weapon, then hits for that
+  much extra damage.
 
 ## Chains
 
-- The chain timer is a flat 5:00 between counted hits; nothing changes it.
+- **Chain hits 2 to 9 don't restart the 5:00 chain timer.** It runs from
+  hit 1, and the chain must reach hit 10 before it ends; otherwise the next
+  counted hit is number 1 again, however recent the last one was. From hit
+  10 on, each counted hit restarts it to 5:00. Measured from attack lists
+  (Dec 2026): all 570 chains that reached 10 hits did so within 299 s of hit
+  1, and chains that stopped below 10 restarted at 1 after gaps as short as
+  3 to 5 s. The times are `ended`. The wiki's Chain page fits
+  this: it calls the first five minutes a "warm up" in which ten hits must
+  be made, but doesn't spell out what hits 2 to 9 do to the timer.
 - `/v2/faction/chains` lists the key's faction's chains;
   `/v2/faction/{id}/chains` works for any faction (id, length, start, end).
 - `/v2/faction/{chainId}/chainreport` gives totals per attacker, the bonus

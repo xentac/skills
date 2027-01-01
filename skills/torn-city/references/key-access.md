@@ -67,8 +67,23 @@ company `profile, companies`; property `property`; key `info, log`; torn,
 market, racing, forum nothing beyond `timestamp, lookup` (all sections also
 list those two). So the defaults include no `torn` selection: such a key
 lists no attack-log selection, nor `rankedwars`, `chains` or `members`.
-That it is refused those calls is inferred from the list, not tested. Faction selections that need Faction API Access still need
-the permission on the key owner.
+That it is refused those calls is inferred from the list, not tested.
+Faction selections that need Faction API Access still need the permission
+on the key owner.
+
+**Restricting `user=log`.** `&logIds=<ids>` limits the key's log access to
+those log *categories* (up to 10, comma-separated); without it the key reads
+every log. Despite the name, the official builder (`www.torn.com/api.js`,
+2026-12) only puts category IDs there, from `/torn/logcategories`, not log
+type IDs from `/torn/logtypes`. Example: `&user=log&logIds=128` is the
+"Bust" category. `/torn/{categoryId}/logtypes` lists a category's types.
+`key/info` shows the result under `access.log`: `custom_permissions` and
+`available` (`category_id`, `log_ids`). The builder also emits
+`&sensitiveData=1` for the option below.
+
+A tool that checks a custom key against an exact list of allowed
+selections has to leave out these automatic extras. Otherwise it rejects
+keys made from its own link.
 
 The key form's **"Include sensitive data"** option (shown as "sensitive data
 removed" when off) only matters for selections with a lower-access and a

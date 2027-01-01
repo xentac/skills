@@ -9,6 +9,13 @@
   day and at the midnight starting its last day (available once that day
   ends). Reading at the period's start time misses its first day; reading
   at the first midnight after it ends adds the next day.
+- At most 10 stats for each request. A stat that didn't exist yet at T is left
+  out of the answer (spec 6.28.0).
+- The stat names include the battle stats (`strength`, `defense`, `speed`,
+  `dexterity`, `totalstats`), the work stats (`manuallabor`, `intelligence`,
+  `endurance`), and `networth` with its parts. Private stats, such as the battle
+  stats, come only for the key's owner, with a Limited key or higher (spec
+  6.28.0). How far back they go isn't measured.
 - `consumablesused` = candy + alcohol + energy drinks.
 - Some stat names that look personal are faction-only
   (`FactionStatEnum`, e.g. `medicalcooldownused`); check

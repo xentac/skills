@@ -48,13 +48,26 @@ to commit an edit; only the owner publishes.
 
 - **Writing or debugging code against the Torn API** (auth, rate limits,
   v1/v2, error handling) → `api.md`
+- **Scripts that read a Torn page or its WebSocket, open Torn pages, or use
+  iframes** (what counts as focused, one action per request) →
+  `references/focus-sockets-and-iframes.md`
 - **Which key tier a selection needs, or what the Faction API Access
   permission unlocks** → `references/key-access.md`
 - **Historic personal stats (which day a `timestamp` read covers) or
   paging the user log** → `references/personalstats-and-user-log.md`
-- **Faction attack lists, attack logs, chains** (shared logs, log expiry
-  and error 28, header auth, reading the response `$ref`) →
-  `attacks-and-logs.md`
+- **Faction attack lists, attack logs, chains, group attacks** (shared
+  logs, log expiry and error 28, header auth, reading the response `$ref`,
+  distraction levels, aggressive actions, the chain timer, which hits count
+  for a ranked war score) → `attacks-and-logs.md`
+- **Ranked war reports, lists of wars, the score over time, or how rewards
+  and caches are given** (what the report has and lacks, which time the list
+  filters by, weights instead of market prices) →
+  `references/ranked-war-reports.md`
+- **Forum threads, posts and forum search** (`from`/`to` and the paging links
+  use different times, so the links skip threads; `offset` rules) →
+  `references/forum-api.md`
+- **Races** (when a driver finished or crashed, why `schedule.end` isn't the
+  finish time, response size) → `references/races.md`
 - **Fetching wiki.torn.com, rules.php, or other torn.com pages for
   research** (most are Cloudflare-gated) → `research-methods.md`
 - **Game mechanics questions** — energy/nerve/happy/life, battle stats,
